@@ -10,14 +10,15 @@ import {
   ModalOverlay as AriaModalOverlay,
 } from "react-aria-components";
 import { ProjectConstant } from "@/constants/project.constant";
+import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
 import { cx } from "@/utils/cx";
 
 export const MobileNavigationHeader = ({ children }: PropsWithChildren) => {
   return (
     <AriaDialogTrigger>
-      <header className="flex h-14 items-center justify-between border-b border-secondary bg-primary p-3 pl-4 lg:hidden">
+      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-secondary bg-primary p-3 pl-4 lg:hidden">
         <div className="flex items-center gap-2">
-          <img src={ProjectConstant.APP_LOGO_PATH} alt="Brand Logo" className="size-8 shrink-0 rounded-lg object-cover shadow-xs" />
+          <MoodleXmlLogo />
           <span className="text-md font-semibold text-primary">{`${ProjectConstant.PROJECT_NAME.CAPITALIZED}`}</span>
         </div>
 

@@ -1,7 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { GeminiService } from './gemini.service';
-import { PromptDto } from './dto/prompt.dto';
-import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
+import { GeneratePromptDto } from './dto/generate-prompt.dto';
 
 @Controller({ version: '1', path: 'prompt' })
 export class GeminiController {
@@ -13,9 +12,8 @@ export class GeminiController {
    * @param    {PromptDto}    prompt  The questions and answer keys to process.
    * @returns  {Promise<any>}         The Gemini-generated response text.
    */
-  @AllowAnonymous()
   @Post('generate')
-  public generate(@Body('prompt') prompt: PromptDto): Promise<any> {
-    return this.geminiService.generate(prompt);
+  public generate(@Body() request: GeneratePromptDto): Promise<any> {
+    return this.geminiService.generate(request.prompt);
   }
 }

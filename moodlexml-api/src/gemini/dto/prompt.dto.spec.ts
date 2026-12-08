@@ -27,6 +27,17 @@ describe('PromptDto', () => {
     expect(errors).toHaveLength(0);
   });
 
+  it('rejects blank questions and inputs over the configured size limit', async () => {
+    const errors = await validate(
+      createDto({ questions: '', answerKeys: 'a'.repeat(30001) }),
+    );
+
+    expect(errors.find(({ property }) => property === 'questions')?.constraints)
+      .toHaveProperty('isNotEmpty');
+    expect(errors.find(({ property }) => property === 'answerKeys')?.constraints)
+      .toHaveProperty('maxLength');
+  });
+
   it('rejects missing required fields', async () => {
     const errors = await validate(createDto({}));
 

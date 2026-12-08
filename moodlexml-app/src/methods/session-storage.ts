@@ -1,5 +1,3 @@
-import { ClientCryptoJSService } from "./cryptojs-client";
-
 export class SessionStorageService {
   /**
    * Sets the given value to the session storage with the given key.
@@ -9,21 +7,25 @@ export class SessionStorageService {
    * @returns  {void}
    */
   public static setItem<T>(key: string, value: T): void {
-    const encryptedValue = ClientCryptoJSService.encrypt(JSON.stringify(value), key);
-    sessionStorage.setItem(key, encryptedValue);
+    sessionStorage.setItem(key, JSON.stringify(value));
   }
 
   /**
    * Gets the value from the session storage with the given key.
    *
    * @param    {string} key  The key to be used in the session storage.
-   * @returns  {T}           The value from the session storage.
+   * @returns  {T | undefined} The parsed value or undefined when it is missing or invalid.
    */
-  public static getItem<T>(key: string): T {
+  public static getItem<T>(key: string): T | undefined {
     const value = sessionStorage.getItem(key);
-    const decryptedValue = ClientCryptoJSService.decrypt(value ?? "", key);
+    if (value === null) return undefined;
 
-    return "string" === typeof value ? (JSON.parse(decryptedValue) as T) : (decryptedValue as T);
+    try {
+      return JSON.parse(value) as T;
+    } catch {
+      sessionStorage.removeItem(key);
+      return undefined;
+    }
   }
 
   /**
@@ -32,7 +34,7 @@ export class SessionStorageService {
    * @param    {string} key  The key to be used in the session storage.
    * @returns  {void}
    */
-  public static removeItem<T>(key: string): void {
+  public static removeItem(key: string): void {
     sessionStorage.removeItem(key);
   }
 }

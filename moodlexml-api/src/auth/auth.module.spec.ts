@@ -125,9 +125,9 @@ describe('AuthModule', () => {
       });
     });
 
-    it('sends verification on sign up and logs the url', async () => {
+    it('sends verification on sign up and logs the link only outside production', async () => {
       const config = buildConfig();
-      const logSpy = jest.spyOn(console, 'log').mockImplementation();
+      const logSpy = jest.spyOn(console, 'info').mockImplementation();
 
       expect(config.emailVerification.sendOnSignUp).toBe(true);
 
@@ -136,8 +136,29 @@ describe('AuthModule', () => {
         url: 'http://verify/me',
       });
 
-      expect(logSpy).toHaveBeenCalledWith('http://verify/me');
+      expect(logSpy).toHaveBeenCalledWith(
+        'Email verification requested for a@gmail.com: http://verify/me',
+      );
       logSpy.mockRestore();
+    });
+
+    it('does not log verification links in production', async () => {
+      const previousNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      const logSpy = jest.spyOn(console, 'info').mockImplementation();
+
+      try {
+        const config = buildConfig();
+        await config.emailVerification.sendVerificationEmail({
+          user: { email: 'a@gmail.com' },
+          url: 'http://verify/me',
+        });
+
+        expect(logSpy).not.toHaveBeenCalled();
+      } finally {
+        logSpy.mockRestore();
+        process.env.NODE_ENV = previousNodeEnv;
+      }
     });
   });
 
