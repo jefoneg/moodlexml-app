@@ -1,80 +1,77 @@
 "use client";
 
 import { useState } from "react";
-import { Container, HelpCircle, LayersTwo01, LogOut01, Moon01, Settings01, User01 } from "@untitledui/icons";
+import { LogOut01, Moon01, Settings01, Sun, User01 } from "@untitledui/icons";
 import type { Selection } from "react-aria-components";
-import { Button as AriaButton, SubmenuTrigger } from "react-aria-components";
+import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { Button as AriaButton } from "react-aria-components";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/base/buttons/button";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
+import { api } from "@/methods/api";
+import { SessionStorageService } from "@/methods/session-storage";
+import { User } from "@/types/user.type";
 import { cx } from "@/utils/cx";
 import { AvatarLabelGroup } from "../avatar/avatar-label-group";
 
-export const DropdownAvatar = () => {
-    const [selectedTheme, setSelectedTheme] = useState<Selection>(new Set(["light-mode"]));
+type DropdownAvatarProps = {
+  user: User;
+};
 
-    return (
-        <Dropdown.Root>
-            <AriaButton
-                className={({ isPressed, isFocusVisible }) =>
-                    cx(
-                        "group relative inline-flex cursor-pointer rounded-full outline-offset-2 outline-focus-ring",
-                        (isPressed || isFocusVisible) && "outline-2",
-                    )
-                }
-            >
-                <Avatar alt="Olivia Rhye" src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80" size="sm" />
-            </AriaButton>
+export const DropdownAvatar = ({ user }: DropdownAvatarProps) => {
+  const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const isDarkMode = resolvedTheme === "dark";
+  const selectedTheme: Selection = new Set(isDarkMode ? ["theme"] : []);
+  const initials = user.name.split(/\s+/).map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
 
-            <Dropdown.Popover className="w-60">
-                <div className="flex gap-3 border-b border-secondary p-3">
-                    <AvatarLabelGroup
-                        size="md"
-                        src="https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80"
-                        status="online"
-                        title="Olivia Rhye"
-                        subtitle="olivia@untitledui.com"
-                    />
-                </div>
-                <Dropdown.Menu>
-                    <Dropdown.Item icon={User01} addon="⌘K->P">
-                        View profile
-                    </Dropdown.Item>
-                    <Dropdown.Item icon={Settings01} addon="⌘S">
-                        Settings
-                    </Dropdown.Item>
-                    <Dropdown.Section selectionMode="single" selectedKeys={selectedTheme} onSelectionChange={setSelectedTheme}>
-                        <Dropdown.Item id="dark-mode" icon={Moon01} selectionIndicator="toggle">
-                            Dark mode
-                        </Dropdown.Item>
-                    </Dropdown.Section>
+  async function signOut() {
+    setIsSigningOut(true);
+    try {
+      await api("POST", false, "account/signout", null);
+    } finally {
+      SessionStorageService.removeItem("session");
+      router.replace("/auth");
+      router.refresh();
+    }
+  }
 
-                    <Dropdown.Separator />
+  return (
+    <Dropdown.Root>
+      <AriaButton
+        aria-label="Open profile menu"
+        className={({ isPressed, isFocusVisible }) =>
+          cx("group relative inline-flex cursor-pointer rounded-full outline-offset-2 outline-focus-ring", (isPressed || isFocusVisible) && "outline-2")
+        }
+      >
+        <Avatar alt={user.name} src={user.image} initials={initials} size="sm" />
+      </AriaButton>
 
-                    <Dropdown.Item icon={LayersTwo01} addon="⌘S">
-                        Changelog
-                    </Dropdown.Item>
-
-                    <SubmenuTrigger>
-                        <Dropdown.Item icon={HelpCircle}>Support</Dropdown.Item>
-
-                        <Dropdown.Popover placement="right top" offset={-6}>
-                            <Dropdown.Menu>
-                                <Dropdown.Item>Help center</Dropdown.Item>
-                                <Dropdown.Item>Contact support</Dropdown.Item>
-                                <Dropdown.Item>Send feedback</Dropdown.Item>
-                            </Dropdown.Menu>
-                        </Dropdown.Popover>
-                    </SubmenuTrigger>
-
-                    <Dropdown.Item icon={Container}>API</Dropdown.Item>
-                </Dropdown.Menu>
-                <div className="flex flex-col gap-3 border-t border-secondary p-3">
-                    <Button size="xs" color="secondary" iconLeading={LogOut01} className="text-center">
-                        Sign out
-                    </Button>
-                </div>
-            </Dropdown.Popover>
-        </Dropdown.Root>
-    );
+      <Dropdown.Popover className="w-64">
+        <div className="flex gap-3 border-b border-secondary p-3">
+          <AvatarLabelGroup size="md" src={user.image ?? undefined} title={user.name} subtitle={user.email} />
+        </div>
+        <Dropdown.Menu onAction={(key) => {
+          if (key === "profile") router.push("/profile");
+          if (key === "settings") router.push("/settings");
+          if (key === "theme") setTheme(isDarkMode ? "light" : "dark");
+        }}>
+          <Dropdown.Item id="profile" icon={User01}>View profile</Dropdown.Item>
+          <Dropdown.Item id="settings" icon={Settings01}>Settings</Dropdown.Item>
+          <Dropdown.Section selectionMode="single" selectedKeys={selectedTheme}>
+            <Dropdown.Item id="theme" icon={isDarkMode ? Sun : Moon01} selectionIndicator="toggle">
+              {isDarkMode ? "Light mode" : "Dark mode"}
+            </Dropdown.Item>
+          </Dropdown.Section>
+        </Dropdown.Menu>
+        <div className="flex flex-col gap-3 border-t border-secondary p-3">
+          <Button size="xs" color="secondary" iconLeading={LogOut01} isLoading={isSigningOut} onClick={signOut} className="text-center">
+            Sign out
+          </Button>
+        </div>
+      </Dropdown.Popover>
+    </Dropdown.Root>
+  );
 };

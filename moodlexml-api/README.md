@@ -11,10 +11,13 @@ Better Auth, PostgreSQL, and the Gemini API.
 - Session and authentication cookies forwarded to the client.
 - PostgreSQL persistence through Prisma.
 - Better Auth's built-in routes mounted at `/api/auth`.
-- Gemini-powered quiz generation with Moodle XML and preview data.
+- Authenticated Gemini-powered quiz generation with Moodle XML and preview data.
 
-On sign-up, email verification is enabled, but the current verification callback
-only logs the verification URL; email delivery is not configured.
+On sign-up, email verification is enabled, but email delivery is not configured.
+Verification and password-reset links are logged only in non-production mode.
+Email verification is not currently required for email/password sign-in.
+Configure an email provider and decide whether to require verification before
+deploying.
 
 ## Tech Stack
 
@@ -41,6 +44,7 @@ Copy `.env.example` to `.env` and set the values:
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/moodlexml?schema=public
 BETTER_AUTH_URL=http://localhost:3001
 BETTER_AUTH_SECRET=replace_with_a_long_random_secret
+FRONTEND_ORIGIN=http://localhost:3000
 GOOGLE_CLIENT_ID=your_google_oauth_client_id
 GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
 GEMINI_API_KEY=your_gemini_api_key
@@ -48,9 +52,10 @@ GEMINI_MODEL=gemini-2.5-flash
 PORT=3001
 ```
 
-`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, and the Google OAuth
-credentials are used by the application. `GEMINI_API_KEY` and `GEMINI_MODEL`
-configure quiz generation. Keep secrets private and do not commit `.env`.
+`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `FRONTEND_ORIGIN`, and
+the Google OAuth credentials are used by the application. `GEMINI_API_KEY` and
+`GEMINI_MODEL` configure quiz generation. `FRONTEND_ORIGIN` configures CORS and
+Better Auth's trusted origin. Keep secrets private and do not commit `.env`.
 
 Create the PostgreSQL database, then apply its migrations and generate the
 Prisma client:
@@ -99,16 +104,16 @@ The API also exposes Better Auth's built-in endpoints under `/api/auth`, includi
 the configured Google OAuth flow. See the [Better Auth API
 documentation](https://www.better-auth.com/docs) for provider-flow details.
 
-The API currently allows credentialed CORS requests from
-`http://localhost:3000`, matching the frontend's local development address. For
-deployment, update the CORS origin in `src/main.ts` and the trusted origin in
-`src/auth/auth.module.ts` to match the deployed frontend.
+The API allows credentialed CORS requests from the configured
+`FRONTEND_ORIGIN`, which defaults to `http://localhost:3000` for local use.
+Set it to the deployed frontend origin in production.
 
 ## Quiz Generation API
 
 `POST /api/v1/prompt/generate` sends questions and answer keys to the configured
-Gemini model. Both `questions` and `answerKeys` should be strings. The request
-body nests them under `prompt`:
+Gemini model. It requires a signed-in session. Both `questions` and
+`answerKeys` must be strings of at most 30,000 characters. The request body
+nests them under `prompt`:
 
 ```json
 {
@@ -123,6 +128,10 @@ Provide clearly separated or numbered questions and answer keys when possible.
 The model is instructed to produce a JSON object containing Moodle XML and
 matching preview data. The endpoint returns the model's response text; review
 the generated content before importing it into Moodle.
+
+Global request validation transforms DTOs, rejects unexpected fields, and
+enforces the input length limits. This endpoint does not currently enforce
+per-user generation quotas or rate limits.
 
 The prompt asks Gemini to infer missing multiple-choice and true/false answers
 and generate acceptable answers for short-answer questions. For essay
@@ -147,4 +156,5 @@ npm run test:cov
 Account, session, and verification records are stored in the configured
 PostgreSQL database. Authentication requests are handled by Better Auth.
 Questions and answer keys submitted to the generation endpoint are sent to
-Google's Gemini API for processing; do not submit sensitive information.
+Google's Gemini API for processing; do not submit sensitive information. Review
+generated assessment content before importing it into Moodle.

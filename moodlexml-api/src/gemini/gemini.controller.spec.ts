@@ -1,6 +1,7 @@
 import { GeminiController } from './gemini.controller';
 import { GeminiService } from './gemini.service';
 import { PromptDto } from './dto/prompt.dto';
+import { GeneratePromptDto } from './dto/generate-prompt.dto';
 
 describe('GeminiController', () => {
   let controller: GeminiController;
@@ -21,7 +22,9 @@ describe('GeminiController', () => {
     const result = '{"xml":"<quiz></quiz>","preview":[]}';
     geminiService.generate.mockResolvedValue(result);
 
-    await expect(controller.generate(prompt)).resolves.toBe(result);
+    await expect(
+      controller.generate({ prompt } as GeneratePromptDto),
+    ).resolves.toBe(result);
     expect(geminiService.generate).toHaveBeenCalledWith(prompt);
   });
 });

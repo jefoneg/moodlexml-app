@@ -1,56 +1,52 @@
-# Untitled UI starter kit for Next.js
+# MoodleXML frontend
 
-This is an official Untitled UI starter kit for Next.js. Kickstart your Untitled UI project with Next.js in seconds.
+The MoodleXML frontend lets faculty paste quiz or exam questions and an answer key, generate Moodle XML with a question preview, and download the XML for import into Moodle.
 
-## Untitled UI React
+## Requirements
 
-[Untitled UI React](https://www.untitledui.com/react) is the world’s largest collection of open-source React UI components. Everything you need to design and develop modern, beautiful interfaces—fast.
+- Node.js and npm
+- The MoodleXML API running locally or deployed
 
-Built with React 19.3, Tailwind CSS v4.3, TypeScript 6.0, and React Aria, Untitled UI React components deliver modern performance, type safety, and maintainability.
+## Setup
 
-[Learn more](https://www.untitledui.com/react) • [Documentation](https://www.untitledui.com/react/docs/introduction) • [Figma](https://www.untitledui.com/figma) • [FAQs](https://www.untitledui.com/faqs)
+Install dependencies and create an optional local environment file:
 
-## Getting started
+```bash
+npm install
+```
 
-First, run the development server:
+Copy `.env.example` to `.env.local` and set the API base URL when needed:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
+```
+
+The API base URL is public frontend configuration. Do not put secrets in `NEXT_PUBLIC_*` variables.
+
+## Run and build
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The development server runs at [http://localhost:3000](http://localhost:3000). A production build requires the API to be configured and available at runtime.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Main workflow
 
-## Resources
+1. Sign in or create an account.
+2. Paste questions and, when available, their answer key.
+3. Generate and review the question preview.
+4. Download the generated `.xml` file and import it into Moodle.
 
-Untitled UI React is built on top of [Untitled UI Figma](https://www.untitledui.com/figma), the world's largest and most popular Figma UI kit and design system. Explore more:
+Generated question content can be incomplete or inaccurate. Review it before importing or using it for assessment.
 
-**[Untitled UI Figma:](https://www.untitledui.com/react/resources/figma-files)** The world's largest Figma UI kit and design system.
-<br/>
-**[Untitled UI Icons:](https://www.untitledui.com/react/resources/icons)** A clean, consistent, and neutral icon library crafted specifically for modern UI design.
-<br/>
-**[Untitled UI file icons:](https://www.untitledui.com/react/resources/file-icons)** Free file format icons, designed specifically for modern web and UI design.
-<br/>
-**[Untitled UI flag icons:](https://www.untitledui.com/react/resources/flag-icons)** Free country flag icons, designed specifically for modern web and UI design.
-<br/>
-**[Untitled UI avatars:](https://www.untitledui.com/react/resources/avatars)** Free placeholder user avatars and profile pictures to use in your projects.
-<br/>
-**[Untitled UI logos:](https://www.untitledui.com/react/resources/logos)** Free fictional company logos to use in your projects.
+## Project notes
 
-## License
+- Built with Next.js, React, TypeScript, Tailwind CSS, React Aria, and Untitled UI components.
+- Authentication uses credentialed requests to the MoodleXML API. The browser does not persist the server session in web storage.
+- The selected light or dark appearance is managed by `next-themes`.
+- The main route is `/`. The profile and settings pages are `/profile` and `/settings`.
 
-Untitled UI React open-source components are licensed under the MIT license, which means you can use them for free in unlimited commercial projects.
-
-> [!NOTE]
-> This license applies only to the starter kit and to the components included in this open-source repository. [Untitled UI React PRO](https://www.untitledui.com/react) includes hundreds more advanced UI components and page examples and is subject to a separate [license agreement](https://www.untitledui.com/license).
-
-[Untitled UI license agreement →](https://www.untitledui.com/license)
-
-[Frequently asked questions →](https://www.untitledui.com/faqs)
+See the [repository README](../README.md) for the full stack setup and security notes.

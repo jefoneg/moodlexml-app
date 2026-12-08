@@ -5,10 +5,12 @@ import { AlertCircle, CheckCircle, Lock03, Mail01, UserPlus01 } from "@untitledu
 import { useRouter } from "next/navigation";
 import AlertCard from "@/components/base/alerts/alert";
 import { Button } from "@/components/base/buttons/button";
+import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
 import { HintText } from "@/components/base/input/hint-text";
 import { Input, InputBase, TextField } from "@/components/base/input/input";
 import { Label } from "@/components/base/input/label";
 import { AuthSettings } from "@/constants/auth.settings";
+import { getFriendlyError } from "@/methods/api";
 import { ProjectConstant } from "@/constants/project.constant";
 import { SessionEnum } from "@/enums/session.enum";
 import { emailAuth, handleGoogleSignin, hasSearchParams, isValidPassword } from "@/methods/auth-service";
@@ -35,7 +37,6 @@ export default function AuthForms() {
     state: "success",
   });
   const [hasError, setHasError] = useState<boolean>(false);
-  const logoPath = ProjectConstant.APP_LOGO_PATH;
   const singular = signup ? "Sign up" : "Log in";
   const router = useRouter();
 
@@ -58,8 +59,8 @@ export default function AuthForms() {
 
     try {
       await handleGoogleSignin();
-    } catch {
-      genericError();
+    } catch (error) {
+      genericError(getFriendlyError(error, "We couldn’t connect to Google sign-in. Please try again."));
     }
   }
 
@@ -82,8 +83,7 @@ export default function AuthForms() {
       }
     } catch (error) {
       clearAuthState();
-      const { message } = error as { message: string };
-      genericError(message ?? "");
+      genericError(getFriendlyError(error, "We couldn’t complete sign-in. Please check your details and try again."));
     }
   }
 
@@ -111,7 +111,7 @@ export default function AuthForms() {
         <div className="flex flex-col bg-primary">
           <header className="hidden p-8 md:block">
             <a href="" className="flex h-8 w-max items-center justify-start gap-2.5 overflow-visible">
-              <img src={logoPath} alt="Brand Logo" className="size-8 shrink-0 rounded-lg object-cover shadow-xs" />
+              <MoodleXmlLogo />
               <span className="text-lg font-semibold text-primary">{`${ProjectConstant.PROJECT_NAME.CAPITALIZED}`}</span>
             </a>
           </header>
@@ -119,7 +119,7 @@ export default function AuthForms() {
           <div className="flex flex-1 justify-center px-4 py-12 md:items-center md:px-8 md:py-0">
             <div className="flex w-full flex-col gap-8 sm:max-w-90">
               <div className="flex flex-col gap-6">
-                <img src={logoPath} alt="Brand Logo" className="size-8 shrink-0 rounded-lg object-cover shadow-xs lg:hidden" />
+                <MoodleXmlLogo className="size-8 lg:hidden" />
                 <div className="flex flex-col gap-2 md:gap-3">
                   <h1 className="text-display-xs font-semibold text-primary md:text-display-sm">
                     {signup ? "Create an Account" : forgotPassword ? "Forgot password" : singular}

@@ -37,12 +37,14 @@ import { BetterAuthFactory } from './better-auth.factory';
             autoSignIn: true,
             resetPasswordTokenExpiresIn: 3600,
             sendResetPassword: async ({ user, url }) => {
-              console.info(
-                `Password reset requested for ${user.email}: ${url}`,
-              );
+              if (process.env.NODE_ENV !== 'production') {
+                console.info(`Password reset requested for ${user.email}: ${url}`);
+              }
             },
             onPasswordReset: async ({ user }) => {
-              console.info(`Password reset completed for ${user.email}`);
+              if (process.env.NODE_ENV !== 'production') {
+                console.info(`Password reset completed for ${user.email}`);
+              }
             },
             // requireEmailVerification: true
           },
@@ -50,7 +52,9 @@ import { BetterAuthFactory } from './better-auth.factory';
           emailVerification: {
             sendOnSignUp: true,
             sendVerificationEmail: async ({ user, url }) => {
-              console.log(url);
+              if (process.env.NODE_ENV !== 'production') {
+                console.info(`Email verification requested for ${user.email}: ${url}`);
+              }
             },
           },
 
@@ -78,7 +82,9 @@ import { BetterAuthFactory } from './better-auth.factory';
             },
           },
 
-          trustedOrigins: ['http://localhost:3000'],
+          trustedOrigins: [
+            process.env.FRONTEND_ORIGIN ?? 'http://localhost:3000',
+          ],
         }),
       }),
     }),

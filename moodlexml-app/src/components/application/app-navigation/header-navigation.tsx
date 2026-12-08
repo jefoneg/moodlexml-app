@@ -4,8 +4,12 @@ import { type FC, type ReactNode } from "react";
 import { Bell01, SearchLg, Settings01 } from "@untitledui/icons";
 import { TabList, Tabs } from "@/components/application/tabs/tabs";
 import { DropdownAccountButton } from "@/components/base/dropdown/dropdown-account-button";
+import { DropdownAvatar } from "@/components/base/dropdown/dropdown-avatar";
+import { AvatarLabelGroup } from "@/components/base/avatar/avatar-label-group";
 import { Input } from "@/components/base/input/input";
 import { ProjectConstant } from "@/constants/project.constant";
+import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
+import { User } from "@/types/user.type";
 import { cx } from "@/utils/cx";
 import { MobileNavigationHeader } from "./base-components/mobile-header";
 import { NavAccountCard } from "./base-components/nav-account-card";
@@ -40,6 +44,8 @@ interface HeaderNavigationBaseProps {
   activeUrl?: string;
   /** List of items to display. */
   items: NavItem[];
+  /** Signed-in user shown in the mobile navigation drawer. */
+  user?: User;
   /** List of sub-items to display. */
   subItems?: NavItem[];
   /** Whether to hide the bottom border. */
@@ -89,6 +95,7 @@ const DefaultActions = ({ activeUrl }: { activeUrl?: string }) => {
 export const HeaderNavigationBase = ({
   activeUrl,
   items,
+  user,
   subItems,
   hideBorder = false,
   actions,
@@ -119,7 +126,7 @@ export const HeaderNavigationBase = ({
         <aside className="flex h-full max-w-full flex-col justify-between overflow-auto bg-primary pt-4">
           <div className="flex flex-col gap-5 px-4">
             <div className="flex items-center gap-2">
-              <img src={ProjectConstant.APP_LOGO_PATH} alt="Brand Logo" className="size-8 shrink-0 rounded-lg object-cover shadow-xs" />
+              <MoodleXmlLogo />
               <span className="text-md font-semibold text-primary">{`${ProjectConstant.PROJECT_NAME.CAPITALIZED}`}</span>
             </div>
 
@@ -150,7 +157,20 @@ export const HeaderNavigationBase = ({
               </NavItemBase>
             </div>*/}
 
-            <NavAccountCard />
+            {user ? (
+              <div className="flex items-center gap-3 rounded-xl p-3 ring-1 ring-secondary ring-inset">
+                <AvatarLabelGroup
+                  size="md"
+                  src={user.image ?? undefined}
+                  title={user.name}
+                  subtitle={user.email}
+                  className="pr-1"
+                />
+                <DropdownAvatar user={user} />
+              </div>
+            ) : (
+              <NavAccountCard />
+            )}
           </div>
         </aside>
       </MobileNavigationHeader>
@@ -161,7 +181,7 @@ export const HeaderNavigationBase = ({
             <div className={cx("flex items-center", centered ? "flex-1" : "mr-4")}>
               <a aria-label="Go to homepage" href="/" className="rounded-xs outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2">
                 <div className="flex items-center gap-2">
-                  <img src={ProjectConstant.APP_LOGO_PATH} alt="Brand Logo" className="size-8 shrink-0 rounded-lg object-cover shadow-xs" />
+                  <MoodleXmlLogo />
                   <span className="text-md font-semibold text-primary">{`${ProjectConstant.PROJECT_NAME.CAPITALIZED}`}</span>
                 </div>
               </a>
