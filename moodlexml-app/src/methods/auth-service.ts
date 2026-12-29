@@ -13,7 +13,7 @@ import { SessionStorageService } from "./session-storage";
  * @returns  {boolean}           Returns `true` if the given password met the condition, otherwise `false`
  */
 function isValidPassword(password: string): boolean {
-  return AuthSettings.PASSWORD_LENGTH < password.length;
+  return AuthSettings.PASSWORD_LENGTH <= password.length && password.length <= 128;
 }
 
 /**

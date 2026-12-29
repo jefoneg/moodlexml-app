@@ -78,7 +78,7 @@ describe('AuthService', () => {
     api.signOut.mockResolvedValue('ok');
     const request = {
       headers: { cookie: 'session=abc', 'x-test': 'value' },
-    } as Request;
+    } as unknown as Request;
 
     await service.signOut(request);
 
@@ -92,7 +92,7 @@ describe('AuthService', () => {
     api.getSession.mockResolvedValue('ok');
     const request = {
       headers: { cookie: 'session=abc', 'x-test': 'value' },
-    } as Request;
+    } as unknown as Request;
 
     await service.getSession(request);
 

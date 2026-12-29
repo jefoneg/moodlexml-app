@@ -8,15 +8,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { BetterAuthFactory } from './better-auth.factory';
+import { AuthEmailModule, AuthEmailService } from './auth-email.module';
 
 @Module({
   imports: [
     PrismaModule,
 
     BetterAuthModule.forRootAsync({
-      imports: [PrismaModule],
-      inject: [PrismaService],
-      useFactory: (prisma: PrismaService) => ({
+      imports: [PrismaModule, AuthEmailModule],
+      inject: [PrismaService, AuthEmailService],
+      useFactory: (prisma: PrismaService, email: AuthEmailService) => ({
+        bodyParser: { json: { limit: '1mb' } },
         auth: betterAuth({
           baseURL: process.env.BETTER_AUTH_URL,
           basePath: '/api/auth',
@@ -37,14 +39,7 @@ import { BetterAuthFactory } from './better-auth.factory';
             autoSignIn: true,
             resetPasswordTokenExpiresIn: 3600,
             sendResetPassword: async ({ user, url }) => {
-              if (process.env.NODE_ENV !== 'production') {
-                console.info(`Password reset requested for ${user.email}: ${url}`);
-              }
-            },
-            onPasswordReset: async ({ user }) => {
-              if (process.env.NODE_ENV !== 'production') {
-                console.info(`Password reset completed for ${user.email}`);
-              }
+              await email.send(user.email, url, 'reset');
             },
             // requireEmailVerification: true
           },
@@ -52,9 +47,7 @@ import { BetterAuthFactory } from './better-auth.factory';
           emailVerification: {
             sendOnSignUp: true,
             sendVerificationEmail: async ({ user, url }) => {
-              if (process.env.NODE_ENV !== 'production') {
-                console.info(`Email verification requested for ${user.email}: ${url}`);
-              }
+              await email.send(user.email, url, 'verification');
             },
           },
 

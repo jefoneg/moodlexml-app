@@ -1,66 +1,79 @@
-# MoodleXML
+﻿# MoodleXML
 
-MoodleXML helps faculty turn quiz or exam questions and an answer key into a Moodle XML file. Faculty paste the content, review a generated question preview, then download the XML for import into Moodle.
+MoodleXML helps university instructors turn pasted questions and an answer key
+into a reviewed Moodle XML file. Gemini prepares structured question data; the
+backend validates it. Instructors edit the questions, answers and grading, then
+the backend validates the latest edits and builds the downloadable XML.
 
 ## Repository layout
 
-- [`moodlexml-app/`](moodlexml-app/) — Next.js frontend.
-- [`moodlexml-api/`](moodlexml-api/) — NestJS API, Better Auth authentication, PostgreSQL persistence, and Gemini-powered question/XML generation.
-
-## Requirements
-
-- Node.js and npm
-- PostgreSQL
-- Google OAuth credentials for Google sign-in
-- A Gemini API key for quiz generation
+- [moodlexml-app](moodlexml-app/): Next.js, React Aria and Untitled UI frontend.
+- [moodlexml-api](moodlexml-api/): NestJS, Better Auth, Prisma/PostgreSQL and Gemini.
+- [Pilot checklist](PILOT.md): deployment prerequisites and instructor trial steps.
 
 ## Local setup
 
-Install dependencies in the root and both applications:
+Install dependencies in the root and both applications (`npm ci` in each).
+Configure `moodlexml-api/.env` from its `.env.example`: PostgreSQL, Better Auth,
+Google OAuth credentials and Gemini. Apply database migrations and generate the
+Prisma client from the backend directory:
 
-```bash
-npm install
-cd moodlexml-app && npm install
-cd ../moodlexml-api && npm install
-```
-
-Configure the API environment in `moodlexml-api/.env` using `.env.example`. Set `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GEMINI_API_KEY`. `FRONTEND_ORIGIN` defaults to `http://localhost:3000`, and the API listens on port `3001` by default.
-
-Create the database, apply migrations, and generate the Prisma client from `moodlexml-api/`:
-
-```bash
+```sh
 npx prisma migrate deploy --config prisma7.config.ts
 npx prisma generate --config prisma7.config.ts
 ```
 
-The frontend uses `http://localhost:3001/api` by default. To use another API, set `NEXT_PUBLIC_API_BASE_URL` in `moodlexml-app/.env.local`, for example `https://api.example.com/api`. This value is public client configuration and must not contain secrets.
+From the root, `npm run dev` starts the frontend at `http://localhost:3000` and
+the API at `http://localhost:3001`. The optional frontend `.env.local` setting
+`NEXT_PUBLIC_API_BASE_URL` defaults to `http://localhost:3001/api`. It is public
+configuration and must never contain secrets. Keep both project directories in
+the checkout: they share the pure question contract from the backend source.
 
-Start the frontend and API together from the repository root:
+## Review workflow
 
-```bash
-npm run dev
-```
+1. Sign in and paste questions and an optional answer key.
+2. Generate structured questions. Review the question count against your source.
+3. Edit titles, text, answers, grades, feedback, categories and tags; remove items.
+4. Resolve inline validation errors and confirm you reviewed the content.
+5. Download XML generated from those edits, then test the import in Moodle.
 
-The frontend is available at [http://localhost:3000](http://localhost:3000). To start either service separately, run `npm run dev` in `moodlexml-app/` or `npm run start:dev` in `moodlexml-api/`.
+Supported types are multiple choice (single or multiple response), true/false,
+short answer and manually graded essay. Content is plain text; rich text,
+attachments, matching, cloze, numerical tolerance and short-answer wildcards are
+unsupported. Answer provenance is model-reported or unknown. Instructors must
+verify every answer and grade; structural validation cannot establish accuracy.
+Drafts exist only in tab memory and are lost on reload.
 
-## API overview
+## API and pilot controls
 
-- Account operations are under `/api/v1/account`.
-- Better Auth routes, including session lookup and Google sign-in, are under `/api/auth`.
-- Quiz generation uses `POST /api/v1/prompt/generate` with a JSON body containing `prompt.questions` and `prompt.answerKeys`.
-- Quiz generation requires an authenticated session. Each input field accepts up to 30,000 characters.
+- Account routes remain under `/api/v1/account`; Better Auth is at `/api/auth`.
+- `/api/v2/prompt/generate` returns a validated quiz; `/api/v2/prompt/export`
+  accepts the complete edited quiz and returns XML. Both require a session.
+- The existing `/api/v1/prompt/generate` XML/preview response text is retained as
+  a compatibility adapter. The model no longer builds its XML.
+- PostgreSQL enforces per-user UTC daily quotas (default 20) and rolling request
+  limits (default 3 per minute), safely across instances and concurrent requests.
+- Every admitted attempt counts, including provider failures and invalid output.
+  Validation failures and limit rejections do not count. Export does not use AI.
+- Migration `20261230000000_generation_usage` adds minimal operational metadata;
+  questions and answer keys are not stored in usage records.
 
-See the [API README](moodlexml-api/README.md) and [frontend README](moodlexml-app/README.md) for details. Review [`SECURITY.md`](SECURITY.md) for security findings and remaining production work.
+Generation sends pasted assessment text to Gemini. Export sends current edits
+only to this API. Do not submit sensitive or identifiable student data without
+institutional permission. Configure proxies and telemetry to avoid body/token
+logging. See the [API README](moodlexml-api/README.md) for contracts, configuration,
+counting, privacy, tests and deployment assumptions.
 
-## Security review notes
+## Authentication setup
 
-The source review found and addressed several risks. API requests now use configurable public base URL settings with correctly merged headers. The frontend no longer stores the returned user session in browser storage or applies client-side encryption that could not protect it from JavaScript access. Quiz generation requires authentication and validates input fields with length limits. CORS and trusted frontend origins use the `FRONTEND_ORIGIN` setting. Development-only authentication callbacks no longer log reset or verification links in production.
+Production requires configured SMTP (`SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, and
+credentials when required) for verification and reset email. No paid provider is
+selected. Development without SMTP delivers nothing and logs no secret links;
+use a local SMTP catcher to exercise email flows. Email verification remains
+optional for existing email/password accounts. Google OAuth retains its existing
+Gmail-only restriction. HTTPS, provider delivery, reset/verification flows and
+Moodle imports need environment-level verification before the pilot.
 
-Operational items remain before a production launch:
-
-- Configure an email provider for verification and password reset. The current callback only logs links in non-production environments.
-- Add request rate limits and usage controls for Gemini generation, including per-account quotas and monitoring.
-- Use HTTPS for deployed frontend and API origins, rotate secrets, and keep production credentials outside source control.
-- Review generated assessment content before importing it into Moodle.
-
-This was a source-level review, not a penetration test or a third-party dependency audit.
+Read the [frontend README](moodlexml-app/README.md), [API README](moodlexml-api/README.md)
+and [security notes](SECURITY.md). No payments, billing or saved question bank
+are implemented.

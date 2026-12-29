@@ -5,14 +5,14 @@ import { AlertCircle, CheckCircle, Lock03, Mail01, UserPlus01 } from "@untitledu
 import { useRouter } from "next/navigation";
 import AlertCard from "@/components/base/alerts/alert";
 import { Button } from "@/components/base/buttons/button";
-import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
 import { HintText } from "@/components/base/input/hint-text";
 import { Input, InputBase, TextField } from "@/components/base/input/input";
 import { Label } from "@/components/base/input/label";
+import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
 import { AuthSettings } from "@/constants/auth.settings";
-import { getFriendlyError } from "@/methods/api";
 import { ProjectConstant } from "@/constants/project.constant";
 import { SessionEnum } from "@/enums/session.enum";
+import { getFriendlyError } from "@/methods/api";
 import { emailAuth, handleGoogleSignin, hasSearchParams, isValidPassword } from "@/methods/auth-service";
 import { clearAuthState } from "@/methods/cookies";
 import { SessionStorageService } from "@/methods/session-storage";
@@ -27,7 +27,6 @@ export default function AuthForms() {
   const [password, setPassword] = useState<string>("");
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [signup, setSignUp] = useState<boolean>(false);
-  const [forgotPassword, setForgotPassword] = useState<boolean>(false);
   const [error, setError] = useState<AlertCardProps>({
     alertConstants: {
       title: "",
@@ -37,10 +36,12 @@ export default function AuthForms() {
     state: "success",
   });
   const [hasError, setHasError] = useState<boolean>(false);
+  const [errorOccurrence, setErrorOccurrence] = useState(0);
   const singular = signup ? "Sign up" : "Log in";
   const router = useRouter();
 
   function genericError(error?: string) {
+    setErrorOccurrence((occurrence) => occurrence + 1);
     setHasError(true);
     setError({
       alertConstants: {
@@ -88,6 +89,21 @@ export default function AuthForms() {
   }
 
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const oauthError = url.searchParams.get("error");
+    if (oauthError) {
+      const message = oauthError === "email_not_allowed"
+        ? "Google sign-in currently supports Gmail accounts only. Use a Gmail account, or sign up with your university email and a password."
+        : oauthError === "access_denied"
+          ? "Google sign-in was cancelled or access was denied. Please try again when you are ready."
+          : "Google sign-in could not be completed. Please try again or sign in with your email and password.";
+      genericError(message);
+      // Use trusted copy rather than arbitrary descriptions supplied in the URL.
+      url.searchParams.delete("error");
+      url.searchParams.delete("error_description");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+
     function handleMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin || event.source !== popupRef.current || "login-success" !== event?.data?.type) {
         return;
@@ -121,14 +137,12 @@ export default function AuthForms() {
               <div className="flex flex-col gap-6">
                 <MoodleXmlLogo className="size-8 lg:hidden" />
                 <div className="flex flex-col gap-2 md:gap-3">
-                  <h1 className="text-display-xs font-semibold text-primary md:text-display-sm">
-                    {signup ? "Create an Account" : forgotPassword ? "Forgot password" : singular}
-                  </h1>
+                  <h1 className="text-display-xs font-semibold text-primary md:text-display-sm">{signup ? "Create an Account" : singular}</h1>
                   <p className="text-md text-tertiary">
                     {signup ? "Sign up today and take the first step toward getting more done." : "Welcome back! Please enter your details."}
                   </p>
                 </div>
-                {hasError && <AlertCard alertConstants={error.alertConstants} state={error.state} />}
+                {hasError && <div role="alert"><AlertCard key={errorOccurrence} alertConstants={error.alertConstants} state={error.state} /></div>}
               </div>
 
               <form onSubmit={(event) => handleEmailAuth(event)} className="flex flex-col gap-6">
@@ -161,9 +175,9 @@ export default function AuthForms() {
                       />
                       Remember me
                     </label>
-                    {/*<a href="#" className="text-sm font-semibold text-brand-secondary hover:text-brand-secondary_hover" onClick={() => setForgotPassword(true)}>
+                    <a href="/forgot-password" className="text-sm font-semibold text-brand-secondary hover:text-brand-secondary_hover">
                       Forgot password
-                    </a>*/}
+                    </a>
                   </div>
                 )}
 

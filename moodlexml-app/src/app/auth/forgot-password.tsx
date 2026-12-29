@@ -1,3 +1,1 @@
-export default function ForgotPassword() {
-  return <div>Forgot Password</div>;
-}
+export { PasswordRecovery as default } from "./password-recovery";
