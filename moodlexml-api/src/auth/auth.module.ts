@@ -61,7 +61,7 @@ import { AuthEmailModule, AuthEmailService } from './auth-email.module';
 
           user: {
             validateUserInfo: ({ user, source }) => {
-              if (source.oauth?.providerId !== 'google') {
+              if ('google' !== source.oauth?.providerId) {
                 return;
               }
 

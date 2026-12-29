@@ -54,7 +54,7 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => {
-    if (!isGenerating || generationStartedAt === null) return;
+    if (!isGenerating || null === generationStartedAt) return;
     const updateElapsed = () => setGenerationElapsed(Math.floor((Date.now() - generationStartedAt) / 1000));
     updateElapsed();
     const timer = window.setInterval(updateElapsed, 1000);
@@ -85,7 +85,7 @@ export default function HomeScreen() {
     setError(null);
     try {
       const xml = await api("POST", false, "prompt/export", quiz, undefined, "2");
-      if (typeof xml !== "string" || !xml.startsWith("<?xml")) throw new Error("Invalid export response.");
+      if ("string" !== typeof xml || !xml.startsWith("<?xml")) throw new Error("Invalid export response.");
       const file = new Blob([xml], { type: "application/xml;charset=utf-8" });
       const downloadUrl = URL.createObjectURL(file);
       const link = document.createElement("a");
@@ -229,7 +229,7 @@ export default function HomeScreen() {
             {error}
           </p>
         )}
-        {isGenerating && error === null && (
+        {isGenerating && null === error && (
           <p role="status" aria-live="polite" className="mt-3 text-sm text-tertiary">
             Preparing your questions. This can take a little while. Please keep this page open.
           </p>

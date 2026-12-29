@@ -34,8 +34,8 @@ export const Slider = ({ labelPosition = "default", minValue = 0, maxValue = 100
             <AriaLabel />
             <AriaSliderTrack className="relative h-6 w-full">
                 {({ state: { values, getThumbValue, getThumbPercent, getFormattedValue } }) => {
-                    const left = values.length === 1 ? 0 : getThumbPercent(0);
-                    const width = values.length === 1 ? getThumbPercent(0) : getThumbPercent(1) - left;
+                    const left = 1 === values.length ? 0 : getThumbPercent(0);
+                    const width = 1 === values.length ? getThumbPercent(0) : getThumbPercent(1) - left;
 
                     return (
                         <>

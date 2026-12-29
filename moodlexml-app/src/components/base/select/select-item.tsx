@@ -58,10 +58,10 @@ export const SelectItem = ({
 }: SelectItemProps) => {
     const { size } = useContext(SelectContext);
 
-    const labelOrChildren = label || (typeof children === "string" ? children : "");
+    const labelOrChildren = label || ("string" === typeof children ? children : "");
     const textValue = supportingText ? labelOrChildren + " " + supportingText : labelOrChildren;
 
-    const isLeft = selectionIndicatorAlign === "left";
+    const isLeft = "left" === selectionIndicatorAlign;
 
     return (
         <AriaListBoxItem
@@ -80,14 +80,14 @@ export const SelectItem = ({
             isDisabled={isDisabled}
             {...props}
             className={(state) =>
-                cx("w-full py-px outline-hidden", size === "sm" ? "px-1" : "px-1.5", typeof className === "function" ? className(state) : className)
+                cx("w-full py-px outline-hidden", "sm" === size ? "px-1" : "px-1.5", "function" === typeof className ? className(state) : className)
             }
         >
             {(state) => (
                 <div
                     className={cx(
                         "flex cursor-pointer items-center rounded-md outline-hidden select-none",
-                        (state.isFocused || state.isHovered || (state.isSelected && selectionIndicator !== "checkbox")) && "bg-primary_hover",
+                        (state.isFocused || state.isHovered || (state.isSelected && "checkbox" !== selectionIndicator)) && "bg-primary_hover",
                         state.isDisabled && "cursor-not-allowed opacity-50",
                         state.isFocusVisible && "ring-2 ring-focus-ring ring-inset",
 
@@ -97,12 +97,12 @@ export const SelectItem = ({
                         sizes[size].root,
                     )}
                 >
-                    {isLeft && selectionIndicator === "checkbox" && (
+                    {isLeft && "checkbox" === selectionIndicator && (
                         <CheckboxBase size={sizes[size].checkbox} isSelected={state.isSelected} isDisabled={state.isDisabled} />
                     )}
 
                     {avatarUrl ? (
-                        <Avatar aria-hidden="true" size="xs" src={avatarUrl} alt={label} className={cx(size === "sm" && "size-5")} />
+                        <Avatar aria-hidden="true" size="xs" src={avatarUrl} alt={label} className={cx("sm" === size && "size-5")} />
                     ) : isReactComponent(Icon) ? (
                         <Icon data-icon aria-hidden="true" />
                     ) : isValidElement(Icon) ? (
@@ -111,7 +111,7 @@ export const SelectItem = ({
 
                     <div className={cx("flex w-full min-w-0 flex-1 flex-wrap", sizes[size].textContainer)}>
                         <AriaText slot="label" className={cx("truncate font-medium whitespace-nowrap text-primary", sizes[size].text)}>
-                            {label || (typeof children === "function" ? children(state) : children)}
+                            {label || ("function" === typeof children ? children(state) : children)}
                         </AriaText>
 
                         {supportingText && (
@@ -121,11 +121,11 @@ export const SelectItem = ({
                         )}
                     </div>
 
-                    {state.isSelected && selectionIndicator === "checkmark" && (
+                    {state.isSelected && "checkmark" === selectionIndicator && (
                         <Check aria-hidden="true" className={cx("ml-auto text-fg-brand-primary", sizes[size].check)} />
                     )}
 
-                    {!isLeft && selectionIndicator === "checkbox" && (
+                    {!isLeft && "checkbox" === selectionIndicator && (
                         <CheckboxBase size={sizes[size].checkbox} isSelected={state.isSelected} isDisabled={state.isDisabled} className="ml-auto" />
                     )}
                 </div>

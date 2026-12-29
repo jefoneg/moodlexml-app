@@ -79,7 +79,7 @@ const TableCardHeader = ({ title, badge, description, contentTrailing, className
         <div
             className={cx(
                 "relative flex flex-col items-start gap-4 border-b border-secondary bg-primary px-4 md:flex-row",
-                size === "sm" ? "py-4 md:px-5" : "py-5 md:px-6",
+                "sm" === size ? "py-4 md:px-5" : "py-5 md:px-6",
                 className,
             )}
         >
@@ -113,7 +113,7 @@ const TableRoot = ({ className, size = "md", ...props }: TableRootProps) => {
     return (
         <TableContext.Provider value={{ size: context?.size ?? size }}>
             <div className="overflow-x-auto">
-                <AriaTable className={(state) => cx("w-full overflow-x-hidden", typeof className === "function" ? className(state) : className)} {...props} />
+                <AriaTable className={(state) => cx("w-full overflow-x-hidden", "function" === typeof className ? className(state) : className)} {...props} />
             </div>
         </TableContext.Provider>
     );
@@ -138,19 +138,19 @@ const TableHeader = <T extends object>({ columns, children, bordered = true, cla
             className={(state) =>
                 cx(
                     "relative bg-secondary",
-                    size === "sm" ? "h-9" : "h-11",
+                    "sm" === size ? "h-9" : "h-11",
 
                     // Row border—using an "after" pseudo-element to avoid the border taking up space.
                     bordered &&
                         "[&>tr>th]:after:pointer-events-none [&>tr>th]:after:absolute [&>tr>th]:after:inset-x-0 [&>tr>th]:after:bottom-0 [&>tr>th]:after:h-px [&>tr>th]:after:bg-border-secondary [&>tr>th]:focus-visible:after:bg-transparent",
 
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >
-            {selectionBehavior === "toggle" && (
-                <AriaColumn className={cx("relative py-2 pr-0 pl-4", size === "sm" ? "w-9 md:pl-5" : "w-11 md:pl-6")}>
-                    {selectionMode === "multiple" && (
+            {"toggle" === selectionBehavior && (
+                <AriaColumn className={cx("relative py-2 pr-0 pl-4", "sm" === size ? "w-9 md:pl-5" : "w-11 md:pl-6")}>
+                    {"multiple" === selectionMode && (
                         <div className="flex items-start">
                             <Checkbox slot="selection" size="md" />
                         </div>
@@ -178,9 +178,9 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
             className={(state) =>
                 cx(
                     "relative p-0 px-6 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-bg-primary focus-visible:ring-inset",
-                    selectionBehavior === "toggle" && "nth-2:pl-3",
+                    "toggle" === selectionBehavior && "nth-2:pl-3",
                     state.allowsSorting && "cursor-pointer",
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >
@@ -188,7 +188,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
                 <AriaGroup className="flex items-center gap-1">
                     <div className="flex items-center gap-1">
                         {label && <span className="text-xs font-semibold whitespace-nowrap text-quaternary">{label}</span>}
-                        {typeof children === "function" ? children(state) : children}
+                        {"function" === typeof children ? children(state) : children}
                     </div>
 
                     {tooltip && (
@@ -201,7 +201,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
 
                     {state.allowsSorting &&
                         (state.sortDirection ? (
-                            <ArrowDown className={cx("size-3 stroke-[3px] text-fg-quaternary", state.sortDirection === "ascending" && "rotate-180")} />
+                            <ArrowDown className={cx("size-3 stroke-[3px] text-fg-quaternary", "ascending" === state.sortDirection && "rotate-180")} />
                         ) : (
                             <ChevronSelectorVertical size={12} strokeWidth={3} className="text-fg-quaternary" />
                         ))}
@@ -230,18 +230,18 @@ const TableRow = <T extends object>({ columns, children, className, highlightSel
             className={(state) =>
                 cx(
                     "relative outline-focus-ring transition-colors after:pointer-events-none hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2",
-                    size === "sm" ? "h-14" : "h-18",
+                    "sm" === size ? "h-14" : "h-18",
                     highlightSelectedRow && "selected:bg-secondary",
 
                     // Row border—using an "after" pseudo-element to avoid the border taking up space.
                     "[&>td]:after:absolute [&>td]:after:inset-x-0 [&>td]:after:bottom-0 [&>td]:after:h-px [&>td]:after:w-full [&>td]:after:bg-border-secondary last:[&>td]:after:hidden [&>td]:focus-visible:after:opacity-0 focus-visible:[&>td]:after:opacity-0",
 
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >
-            {selectionBehavior === "toggle" && (
-                <AriaCell className={cx("relative py-2 pr-0 pl-4", size === "sm" ? "md:pl-5" : "md:pl-6")}>
+            {"toggle" === selectionBehavior && (
+                <AriaCell className={cx("relative py-2 pr-0 pl-4", "sm" === size ? "md:pl-5" : "md:pl-6")}>
                     <div className="flex items-end">
                         <Checkbox slot="selection" size="md" />
                     </div>
@@ -271,12 +271,12 @@ const TableCell = ({ className, children, size: sizeProp, ...props }: TableCellP
             className={(state) =>
                 cx(
                     "relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
-                    size === "sm" && "px-5 py-3",
-                    size === "md" && "px-6 py-4",
+                    "sm" === size && "px-5 py-3",
+                    "md" === size && "px-6 py-4",
 
-                    selectionBehavior === "toggle" && "nth-2:pl-3",
+                    "toggle" === selectionBehavior && "nth-2:pl-3",
 
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >

@@ -97,7 +97,7 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
                         strokeDashoffset={strokeDashoffset}
                     />
                 </svg>
-                {label && size !== "xxs" ? (
+                {label && "xxs" !== size ? (
                     <div className="absolute text-center">
                         <div className={labelClass}>{label}</div>
                         <div className={valueClass}>{valueFormatter ? valueFormatter(value, percentage) : `${percentage}%`}</div>
@@ -107,7 +107,7 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
                 )}
             </div>
 
-            {label && size === "xxs" && <div className={labelClass}>{label}</div>}
+            {label && "xxs" === size && <div className={labelClass}>{label}</div>}
         </div>
     );
 };
@@ -160,7 +160,7 @@ export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, 
                     />
                 </svg>
 
-                {label && size !== "xxs" ? (
+                {label && "xxs" !== size ? (
                     <div className={halfCircleTextPosition}>
                         <div className={labelClass}>{label}</div>
                         <div className={valueClass}>{valueFormatter ? valueFormatter(value, percentage) : `${percentage}%`}</div>
@@ -170,7 +170,7 @@ export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, 
                 )}
             </div>
 
-            {label && size === "xxs" && <div className={labelClass}>{label}</div>}
+            {label && "xxs" === size && <div className={labelClass}>{label}</div>}
         </div>
     );
 };

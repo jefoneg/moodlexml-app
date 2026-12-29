@@ -32,9 +32,9 @@ describe('PromptDto', () => {
       createDto({ questions: '', answerKeys: 'a'.repeat(30001) }),
     );
 
-    expect(errors.find(({ property }) => property === 'questions')?.constraints)
+    expect(errors.find(({ property }) => 'questions' === property)?.constraints)
       .toHaveProperty('isNotEmpty');
-    expect(errors.find(({ property }) => property === 'answerKeys')?.constraints)
+    expect(errors.find(({ property }) => 'answerKeys' === property)?.constraints)
       .toHaveProperty('maxLength');
   });
 
@@ -56,10 +56,10 @@ describe('PromptDto', () => {
       expect.arrayContaining(['questions', 'answerKeys']),
     );
     expect(
-      errors.find(({ property }) => property === 'questions')?.constraints,
+      errors.find(({ property }) => 'questions' === property)?.constraints,
     ).toHaveProperty('isString');
     expect(
-      errors.find(({ property }) => property === 'answerKeys')?.constraints,
+      errors.find(({ property }) => 'answerKeys' === property)?.constraints,
     ).toHaveProperty('isString');
   });
 });

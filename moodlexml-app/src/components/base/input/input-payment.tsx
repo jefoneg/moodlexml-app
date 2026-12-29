@@ -49,8 +49,8 @@ const cardTypes = [
 
 /**
  * Detect the card type based on the card number.
- * @param number The card number to detect the type for.
- * @returns The matching card type object.
+ * @param {string} number The card number to detect the type for.
+ * @returns {(typeof cardTypes)[number]} The matching card type object.
  */
 const detectCardType = (number: string) => {
     // Remove all spaces
@@ -144,12 +144,12 @@ export const PaymentInput = ({
                             type,
                         }}
                         icon={card.icon}
-                        inputClassName={cx(size === "sm" && "pl-12", size === "md" && "pl-12.5", size === "lg" && "pl-13", inputClassName)}
-                        iconClassName={cx("h-6 w-8.5", size === "sm" && "left-1.5", size === "md" && "left-2", size === "lg" && "left-2.5", iconClassName)}
+                        inputClassName={cx("sm" === size && "pl-12", "md" === size && "pl-12.5", "lg" === size && "pl-13", inputClassName)}
+                        iconClassName={cx("h-6 w-8.5", "sm" === size && "left-1.5", "md" === size && "left-2", "lg" === size && "left-2.5", iconClassName)}
                     />
 
                     {hint && (
-                        <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                        <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                             {hint}
                         </HintText>
                     )}

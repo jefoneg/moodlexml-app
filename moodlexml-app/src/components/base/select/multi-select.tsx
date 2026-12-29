@@ -196,7 +196,7 @@ const MultiSelectRoot = ({
         setPopoverWidth(rect.width + "px");
     }, []);
 
-    const selectedCount = selectedKeys instanceof Set ? selectedKeys.size : selectedKeys === "all" ? (items?.length ?? 0) : 0;
+    const selectedCount = selectedKeys instanceof Set ? selectedKeys.size : "all" === selectedKeys ? (items?.length ?? 0) : 0;
     const hasSelection = selectedCount > 0;
 
     // Capitalized alias so a function-component icon can be rendered as JSX (mirrors Select).
@@ -250,7 +250,7 @@ const MultiSelectRoot = ({
 
                             <ChevronDown
                                 aria-hidden="true"
-                                className={cx("ml-auto shrink-0 text-fg-quaternary", size === "lg" ? "size-5" : "size-4 stroke-[2.25px]")}
+                                className={cx("ml-auto shrink-0 text-fg-quaternary", "lg" === size ? "size-5" : "size-4 stroke-[2.25px]")}
                             />
                         </span>
                     </AriaButton>
@@ -316,7 +316,7 @@ const MultiSelectRoot = ({
                 </AriaDialogTrigger>
 
                 {hint && (
-                    <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                    <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                         {hint}
                     </HintText>
                 )}

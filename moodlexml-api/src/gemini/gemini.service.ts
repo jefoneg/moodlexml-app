@@ -23,7 +23,7 @@ import { requireQuiz } from './quiz';
 export function normalizeBooleanChoices(value: unknown): unknown {
   if (
     !value ||
-    typeof value !== 'object' ||
+    'object' !== typeof value ||
     !Array.isArray((value as { questions?: unknown }).questions)
   )
     return value;
@@ -31,29 +31,29 @@ export function normalizeBooleanChoices(value: unknown): unknown {
     questions: Array<Record<string, unknown>>;
   };
   for (const question of quiz.questions) {
-    if (question.type !== 'true/false' || !Array.isArray(question.answers))
+    if ('true/false' !== question.type || !Array.isArray(question.answers))
       continue;
     const answers = question.answers.filter(
       (answer): answer is Record<string, unknown> =>
         Boolean(
           answer &&
-          typeof answer === 'object' &&
-          typeof (answer as Record<string, unknown>).text === 'string',
+          'object' === typeof answer &&
+          'string' === typeof (answer as Record<string, unknown>).text,
         ),
     );
-    if (answers.length !== 2) continue;
+    if (2 !== answers.length) continue;
     const canonical = answers.map((answer) =>
       String(answer.text).trim().toLowerCase(),
     );
     if (
-      !canonical.every((text) => text === 'true' || text === 'false') ||
-      new Set(canonical).size !== 2
+      !canonical.every((text) => 'true' === text || 'false' === text) ||
+      2 !== new Set(canonical).size
     )
       continue;
     const trueIndex = canonical.indexOf('true');
     // Reorder text only; preserve the model's correct fraction with its answer.
     question.answers = [answers[trueIndex], answers[1 - trueIndex]].map(
-      (answer, index) => ({ ...answer, text: index === 0 ? 'true' : 'false' }),
+      (answer, index) => ({ ...answer, text: 0 === index ? 'true' : 'false' }),
     );
   }
   return quiz;
@@ -84,19 +84,19 @@ export class GeminiService {
 
   /**
    * Reserves usage, requests structured JSON and validates it before returning.
-   * @param prompt The bounded instructor questions and answer key.
-   * @param userId The authenticated user ID obtained from Better Auth.
-   * @returns A validated quiz for review and export.
-   * @throws BadGatewayException For malformed, blocked or incomplete model output.
-   * @throws ServiceUnavailableException When the provider cannot complete the request.
+   * @param {PromptDto} prompt The bounded instructor questions and answer key.
+   * @param {string} userId The authenticated user ID obtained from Better Auth.
+   * @returns {Promise<Quiz>} A validated quiz for review and export.
+   * @throws {BadGatewayException} For malformed, blocked or incomplete model output.
+   * @throws {ServiceUnavailableException} When the provider cannot complete the request.
    */
   public async generate(prompt: PromptDto, userId: string): Promise<Quiz> {
     if (
       !prompt ||
-      typeof prompt.questions !== 'string' ||
+      'string' !== typeof prompt.questions ||
       !prompt.questions.trim() ||
       prompt.questions.length > 30000 ||
-      typeof prompt.answerKeys !== 'string' ||
+      'string' !== typeof prompt.answerKeys ||
       prompt.answerKeys.length > 30000
     ) {
       throw new BadRequestException(
@@ -127,7 +127,7 @@ export class GeminiService {
       if (
         response.candidates?.some(
           (candidate) =>
-            candidate.finishReason && candidate.finishReason !== 'STOP',
+            candidate.finishReason && 'STOP' !== candidate.finishReason,
         )
       ) {
         throw new BadGatewayException({
@@ -157,7 +157,7 @@ export class GeminiService {
       );
       if (invalid) {
         const response = error.getResponse();
-        if (response && typeof response === 'object' && 'issues' in response) {
+        if (response && 'object' === typeof response && 'issues' in response) {
           throw new BadGatewayException({
             code: 'INVALID_MODEL_OUTPUT',
             message:

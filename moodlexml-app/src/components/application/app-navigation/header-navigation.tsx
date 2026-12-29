@@ -35,7 +35,7 @@ type NavItem = {
 const isItemActive = (href: string, activeUrl?: string) => {
   if (!activeUrl || !href) return false;
   if (href === activeUrl) return true;
-  if (href !== "/" && activeUrl.startsWith(href + "/")) return true;
+  if ("/" !== href && activeUrl.startsWith(href + "/")) return true;
   return false;
 };
 
@@ -76,10 +76,10 @@ const DefaultActions = ({ activeUrl }: { activeUrl?: string }) => {
   return (
     <>
       <div className="flex gap-0.5">
-        <NavButton current={activeUrl === "/search"} icon={SearchLg} label="Search" href="/search" tooltipPlacement="bottom" />
-        <NavButton current={activeUrl === "/settings-01"} icon={Settings01} label="Settings" href="/settings-01" tooltipPlacement="bottom" />
+        <NavButton current={"/search" === activeUrl} icon={SearchLg} label="Search" href="/search" tooltipPlacement="bottom" />
+        <NavButton current={"/settings-01" === activeUrl} icon={Settings01} label="Settings" href="/settings-01" tooltipPlacement="bottom" />
         <div className="relative">
-          <NavButton current={activeUrl === "/notifications-01"} icon={Bell01} label="Notifications" href="/notifications-01" tooltipPlacement="bottom" />
+          <NavButton current={"/notifications-01" === activeUrl} icon={Bell01} label="Notifications" href="/notifications-01" tooltipPlacement="bottom" />
 
           <div className="absolute -top-0.25 -right-0.25 flex size-3.5 items-center justify-center rounded-full bg-fg-error-primary text-[10px] font-bold text-white">
             2
@@ -109,7 +109,7 @@ export const HeaderNavigationBase = ({
 
   const showSecondaryNav = activeSubNavItems && activeSubNavItems.length > 0;
 
-  const hasCustomActions = actions !== undefined;
+  const hasCustomActions = undefined !== actions;
 
   const tabItems = showSecondaryNav
     ? activeSubNavItems.map((item) => ({
@@ -207,7 +207,7 @@ export const HeaderNavigationBase = ({
 
         {showSecondaryNav && (
           <section className={cx("flex w-full items-center justify-center bg-primary", !hideBorder && "border-b border-secondary")}>
-            {secondaryType === "tabs" ? (
+            {"tabs" === secondaryType ? (
               <div className="w-full max-w-container px-8 pt-3">
                 <Tabs selectedKey={activeTabKey}>
                   <TabList size="sm" type="underline" items={tabItems} className="-mb-px before:hidden" />

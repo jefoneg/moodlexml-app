@@ -28,7 +28,7 @@ export const PaginationLine = ({ framed, className, size = "md", ...props }: Pag
             <Pagination.Context>
                 {({ pages }) =>
                     pages.map((page, index) =>
-                        page.type === "page" ? (
+                        "page" === page.type ? (
                             <Pagination.Item
                                 {...page}
                                 asChild

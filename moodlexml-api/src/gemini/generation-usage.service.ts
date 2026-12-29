@@ -46,10 +46,10 @@ export class GenerationUsageService {
 
   /**
    * Reserves a counted attempt across all instances sharing PostgreSQL.
-   * @param userId The authenticated session's user ID.
-   * @param model The model identifier, without assessment content.
-   * @returns A usage record ID; reservations count even after a failure/crash.
-   * @throws HttpException With status 429 when a limit is reached.
+   * @param {string} userId The authenticated session's user ID.
+   * @param {string} model The model identifier, without assessment content.
+   * @returns {Promise<string>} A usage record ID; reservations count even after a failure/crash.
+   * @throws {HttpException} With status 429 when a limit is reached.
    */
   public async reserve(userId: string, model: string): Promise<string> {
     return this.prisma.$transaction(

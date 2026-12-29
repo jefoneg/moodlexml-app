@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 /**
  * Clears the authentication state by deleting the relevant cookies.
  *
- * @returns  {Promise<void}
+ * @returns {Promise<void>} Resolves when the authentication cookies are cleared.
  */
 export async function clearAuthState(): Promise<void> {
   const cookieStore = await cookies();

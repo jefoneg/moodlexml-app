@@ -92,9 +92,9 @@ databaseDescribe('generation quotas on real PostgreSQL', () => {
         services[i % 2].reserve('pilot-one', 'test-model'),
       ),
     );
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+    expect(results.filter((r) => 'fulfilled' === r.status)).toHaveLength(2);
     for (const result of results)
-      if (result.status === 'rejected')
+      if ('rejected' === result.status)
         expect(result.reason).toMatchObject({
           status: 429,
           response: { code: 'GENERATION_QUOTA_REACHED' },
@@ -115,10 +115,10 @@ databaseDescribe('generation quotas on real PostgreSQL', () => {
       service(first, limits).reserve('pilot-one', 'test-model'),
       service(second, limits).reserve('pilot-one', 'test-model'),
     ]);
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
+    expect(results.filter((r) => 'fulfilled' === r.status)).toHaveLength(1);
+    expect(results.filter((r) => 'rejected' === r.status)).toHaveLength(1);
     const rejected = results.find(
-      (r) => r.status === 'rejected',
+      (r) => 'rejected' === r.status,
     ) as PromiseRejectedResult;
     expect(rejected.reason).toMatchObject({
       status: 429,

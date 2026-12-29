@@ -99,7 +99,7 @@ export const PaginationPageDefault = ({ rounded, page = 1, total = 10, className
                     <>
                         <div className="hidden justify-center gap-0.5 md:flex">
                             {pages.map((page, index) =>
-                                page.type === "page" ? (
+                                "page" === page.type ? (
                                     <PaginationItem key={index} rounded={rounded} {...page} />
                                 ) : (
                                     <Pagination.Ellipsis key={index} className="flex size-9 shrink-0 items-center justify-center text-tertiary">
@@ -155,7 +155,7 @@ export const PaginationPageMinimalCenter = ({ rounded, page = 1, total = 10, cla
                     <>
                         <div className="hidden justify-center gap-0.5 md:flex">
                             {pages.map((page, index) =>
-                                page.type === "page" ? (
+                                "page" === page.type ? (
                                     <PaginationItem key={index} rounded={rounded} {...page} />
                                 ) : (
                                     <Pagination.Ellipsis key={index} className="flex size-9 shrink-0 items-center justify-center text-tertiary">
@@ -206,7 +206,7 @@ export const PaginationCardDefault = ({ rounded, page = 1, total = 10, ...props 
                     <>
                         <div className="hidden justify-center gap-0.5 md:flex">
                             {pages.map((page, index) =>
-                                page.type === "page" ? (
+                                "page" === page.type ? (
                                     <PaginationItem key={index} rounded={rounded} {...page} />
                                 ) : (
                                     <Pagination.Ellipsis key={index} className="flex size-9 shrink-0 items-center justify-center text-tertiary">
@@ -264,9 +264,9 @@ export const PaginationCardMinimal = ({
         <div className={cx("border-t border-secondary px-4 py-3 md:px-6 md:pt-3 md:pb-4", className)}>
             <MobilePagination page={page} total={total} onPageChange={onPageChange} />
 
-            <nav aria-label="Pagination" className={cx("hidden items-center gap-3 md:flex", align === "center" && "justify-between")}>
-                <div className={cx(align === "center" && "flex flex-1 justify-start")}>
-                    <Button isDisabled={page === 1} color="secondary" size="sm" onClick={() => onPageChange?.(Math.max(0, page - 1))}>
+            <nav aria-label="Pagination" className={cx("hidden items-center gap-3 md:flex", "center" === align && "justify-between")}>
+                <div className={cx("center" === align && "flex flex-1 justify-start")}>
+                    <Button isDisabled={1 === page} color="secondary" size="sm" onClick={() => onPageChange?.(Math.max(0, page - 1))}>
                         Previous
                     </Button>
                 </div>
@@ -274,8 +274,8 @@ export const PaginationCardMinimal = ({
                 <div
                     className={cx(
                         "flex items-center gap-3",
-                        align === "right" && "order-first mr-auto",
-                        align === "left" && "order-last ml-auto flex-row-reverse",
+                        "right" === align && "order-first mr-auto",
+                        "left" === align && "order-last ml-auto flex-row-reverse",
                     )}
                 >
                     <span className="text-sm font-medium text-fg-secondary">
@@ -300,7 +300,7 @@ export const PaginationCardMinimal = ({
                         )}
                     </Select>
                 </div>
-                <div className={cx(align === "center" && "flex flex-1 justify-end")}>
+                <div className={cx("center" === align && "flex flex-1 justify-end")}>
                     <Button isDisabled={page === total} color="secondary" size="sm" onClick={() => onPageChange?.(Math.min(total, page + 1))}>
                         Next
                     </Button>
@@ -322,9 +322,9 @@ export const PaginationButtonGroup = ({ align = "left", page = 1, total = 10, ..
         <div
             className={cx(
                 "flex border-t border-secondary px-4 py-3 md:px-6 md:pt-3 md:pb-4",
-                align === "left" && "justify-start",
-                align === "center" && "justify-center",
-                align === "right" && "justify-end",
+                "left" === align && "justify-start",
+                "center" === align && "justify-center",
+                "right" === align && "justify-end",
             )}
         >
             <Pagination.Root {...props} page={page} total={total}>
@@ -336,7 +336,7 @@ export const PaginationButtonGroup = ({ align = "left", page = 1, total = 10, ..
                             </Pagination.PrevTrigger>
 
                             {pages.map((page, index) =>
-                                page.type === "page" ? (
+                                "page" === page.type ? (
                                     <Pagination.Item key={index} {...page} asChild>
                                         <ButtonGroupItem isSelected={page.isCurrent} className="size-9 items-center justify-center">
                                             {page.value}
@@ -394,7 +394,7 @@ export const PaginationCardAdvanced = ({
                 page={page}
                 total={total}
                 onPageChange={onPageChange}
-                className={cx("flex items-center gap-3", align === "center" && "justify-between")}
+                className={cx("flex items-center gap-3", "center" === align && "justify-between")}
             >
                 <div className="hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-fg-secondary md:flex">
                     Page
@@ -409,9 +409,9 @@ export const PaginationCardAdvanced = ({
                     of {total}
                 </div>
 
-                <hr className={cx("mx-1 h-4 w-px border-l border-primary max-md:hidden", align === "center" && "hidden")} />
+                <hr className={cx("mx-1 h-4 w-px border-l border-primary max-md:hidden", "center" === align && "hidden")} />
 
-                <div className={cx("hidden items-center gap-2 md:flex", align === "center" && "order-last")}>
+                <div className={cx("hidden items-center gap-2 md:flex", "center" === align && "order-last")}>
                     <span className="text-sm font-medium whitespace-nowrap text-secondary">Rows per page</span>
                     <Select
                         aria-label="Page Size"
@@ -433,9 +433,9 @@ export const PaginationCardAdvanced = ({
                     </Select>
                 </div>
 
-                <div className={cx("flex flex-1 items-center gap-4 md:ml-auto md:justify-end", align === "center" && "md:justify-center")}>
+                <div className={cx("flex flex-1 items-center gap-4 md:ml-auto md:justify-end", "center" === align && "md:justify-center")}>
                     <div className="flex gap-2">
-                        <Button iconLeading={ChevronLeftDouble} color="secondary" size="sm" isDisabled={page === 1} onClick={() => onPageChange?.(1)} />
+                        <Button iconLeading={ChevronLeftDouble} color="secondary" size="sm" isDisabled={1 === page} onClick={() => onPageChange?.(1)} />
                         <Pagination.PrevTrigger asChild>
                             <Button iconLeading={ChevronLeft} color="secondary" size="sm" />
                         </Pagination.PrevTrigger>
@@ -446,7 +446,7 @@ export const PaginationCardAdvanced = ({
                             <>
                                 <div className="hidden justify-center gap-0.5 md:flex">
                                     {pages.map((page, index) =>
-                                        page.type === "page" ? (
+                                        "page" === page.type ? (
                                             <PaginationItem key={index} {...page} />
                                         ) : (
                                             <Pagination.Ellipsis key={index} className="flex size-9 shrink-0 items-center justify-center text-tertiary">

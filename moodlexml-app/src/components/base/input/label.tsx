@@ -33,10 +33,10 @@ export const Label = ({ isInvalid, isRequired, tooltip, tooltipDescription, clas
                 className={cx(
                     "hidden text-brand-tertiary",
                     isRequired && "block",
-                    typeof isRequired === "undefined" && "group-required:block",
+                    "undefined" === typeof isRequired && "group-required:block",
 
                     isInvalid && "text-error-primary",
-                    typeof isInvalid === "undefined" && "group-invalid:text-error-primary",
+                    "undefined" === typeof isInvalid && "group-invalid:text-error-primary",
                 )}
             >
                 *

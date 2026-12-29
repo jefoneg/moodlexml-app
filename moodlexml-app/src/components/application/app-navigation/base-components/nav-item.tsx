@@ -65,7 +65,7 @@ export const NavItemBase = (props: NavItemBaseProps) => {
     );
 
     const badgeElement =
-        badge && (typeof badge === "string" || typeof badge === "number") ? (
+        badge && ("string" === typeof badge || "number" === typeof badge) ? (
             <Badge className="ml-3" color="gray" type="pill-color" size="sm">
                 {badge}
             </Badge>
@@ -85,7 +85,7 @@ export const NavItemBase = (props: NavItemBaseProps) => {
         </span>
     );
 
-    if (rest.type === "collapsible") {
+    if ("collapsible" === rest.type) {
         return (
             <summary className={cx("p-2", styles.root, current && styles.rootSelected)} onClick={onClick}>
                 {iconElement}
@@ -116,13 +116,13 @@ export const NavItemBase = (props: NavItemBaseProps) => {
             isDisabled={isDisabled}
             onClick={onClick}
             className={cx(
-                type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
+                "collapsible-child" === type ? "py-2 pr-3 pl-10" : "group/item p-2",
                 styles.root,
                 current && styles.rootSelected,
                 "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             )}
         >
-            {type === "link" && iconElement}
+            {"link" === type && iconElement}
             {labelElement}
             {externalIcon}
             {badgeElement}

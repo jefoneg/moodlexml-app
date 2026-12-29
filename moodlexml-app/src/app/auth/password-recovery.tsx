@@ -45,7 +45,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
       }
     } catch (cause) {
       setError(
-        reset && cause instanceof ApiError && cause.status === 400
+        reset && cause instanceof ApiError && 400 === cause.status
           ? "This reset link may have expired or already been used. Request a new link."
           : getFriendlyError(cause, "We could not complete your request. Please try again."),
       );

@@ -120,7 +120,7 @@ export const Avatar = ({
         }
 
         if (verified) {
-            return <VerifiedTick size={size} className={cx("absolute right-0 bottom-0", size === "xs" && "-right-px -bottom-px")} />;
+            return <VerifiedTick size={size} className={cx("absolute right-0 bottom-0", "xs" === size && "-right-px -bottom-px")} />;
         }
 
         if (count) {
@@ -149,7 +149,7 @@ export const Avatar = ({
                     "relative inline-flex size-full shrink-0 items-center justify-center overflow-hidden rounded-md bg-tertiary outline-[0.5px] -outline-offset-[0.5px] outline-black/16 before:inset-[0.5px]",
                     rounded && "rounded-full",
                     canShowImage &&
-                        size !== "xs" &&
+                        "xs" !== size &&
                         "before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-white/32 before:mask-[linear-gradient(to_bottom,black_0%,transparent_25%,transparent_75%,black_100%)]",
                     contentClassName,
                 )}

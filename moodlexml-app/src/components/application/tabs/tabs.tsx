@@ -75,7 +75,7 @@ const sizes = {
 const getHorizontalStyles = ({ size, fullWidth }: { size?: "sm" | "md"; fullWidth?: boolean }) => ({
     "button-brand": "gap-1",
     "button-gray": "gap-1",
-    "button-border": cx("gap-1 rounded-[10px] bg-secondary_alt p-1 ring-1 ring-secondary ring-inset", size === "md" && "rounded-xl p-1.5"),
+    "button-border": cx("gap-1 rounded-[10px] bg-secondary_alt p-1 ring-1 ring-secondary ring-inset", "md" === size && "rounded-xl p-1.5"),
     "button-minimal": "gap-0.5 rounded-lg bg-secondary_alt ring-1 ring-inset ring-secondary",
     underline: cx("gap-3", fullWidth && "w-full gap-4"),
     line: "gap-2",
@@ -125,14 +125,14 @@ export const TabList = <T extends Orientation>({
                             fullWidth,
                         })[type as HorizontalTypes],
 
-                        orientation === "vertical" && "w-max flex-col",
+                        "vertical" === orientation && "w-max flex-col",
 
                         // Only horizontal tabs with underline type have bottom border
-                        orientation === "horizontal" &&
-                            type === "underline" &&
+                        "horizontal" === orientation &&
+                            "underline" === type &&
                             "relative before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-border-secondary",
 
-                        typeof className === "function" ? className(state) : className,
+                        "function" === typeof className ? className(state) : className,
                     )
                 }
             >
@@ -149,7 +149,7 @@ export const TabPanel = (props: ComponentPropsWithRef<typeof AriaTabPanel>) => {
             className={(state) =>
                 cx(
                     "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         />
@@ -170,7 +170,7 @@ interface TabComponentProps extends AriaTabProps {
 export const Tab = ({ label, children, badge, icon: Icon, className, ...otherProps }: TabComponentProps) => {
     const { size = "sm", type = "button-brand", fullWidth } = useContext(TabListContext);
 
-    const showPillColorBadge = type === "underline" || type === "line" || type === "button-brand";
+    const showPillColorBadge = "underline" === type || "line" === type || "button-brand" === type;
 
     return (
         <AriaTab
@@ -183,7 +183,7 @@ export const Tab = ({ label, children, badge, icon: Icon, className, ...otherPro
                     sizes[size].base,
                     sizes[size][type],
                     getTabStyles(prop)[type],
-                    typeof className === "function" ? className(prop) : className,
+                    "function" === typeof className ? className(prop) : className,
                 )
             }
         >
@@ -193,8 +193,8 @@ export const Tab = ({ label, children, badge, icon: Icon, className, ...otherPro
                     {isValidElement(Icon) && Icon}
                     {isReactComponent(Icon) && <Icon data-icon className="transition-inherit-all" />}
 
-                    <span className={cx("flex items-center gap-1.5", type !== "line" && "px-0.5")}>
-                        {typeof children === "function" ? children(state) : children || label}
+                    <span className={cx("flex items-center gap-1.5", "line" !== type && "px-0.5")}>
+                        {"function" === typeof children ? children(state) : children || label}
 
                         {/* Badge */}
                         {badge && (
@@ -202,7 +202,7 @@ export const Tab = ({ label, children, badge, icon: Icon, className, ...otherPro
                                 size="sm"
                                 type={showPillColorBadge ? "pill-color" : "modern"}
                                 color={showPillColorBadge && (state.isHovered || state.isSelected) ? "brand" : "gray"}
-                                className={cx("hidden transition-inherit-all md:flex", size === "sm" && "-my-px")}
+                                className={cx("hidden transition-inherit-all md:flex", "sm" === size && "-my-px")}
                             >
                                 {badge}
                             </Badge>
@@ -219,7 +219,7 @@ export const Tabs = ({ className, ...props }: ComponentPropsWithRef<typeof AriaT
         <AriaTabs
             keyboardActivation="manual"
             {...props}
-            className={(state) => cx("flex w-full flex-col", typeof className === "function" ? className(state) : className)}
+            className={(state) => cx("flex w-full flex-col", "function" === typeof className ? className(state) : className)}
         />
     );
 };

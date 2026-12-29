@@ -92,9 +92,9 @@ export default function AuthForms() {
     const url = new URL(window.location.href);
     const oauthError = url.searchParams.get("error");
     if (oauthError) {
-      const message = oauthError === "email_not_allowed"
+      const message = "email_not_allowed" === oauthError
         ? "Google sign-in currently supports Gmail accounts only. Use a Gmail account, or sign up with your university email and a password."
-        : oauthError === "access_denied"
+        : "access_denied" === oauthError
           ? "Google sign-in was cancelled or access was denied. Please try again when you are ready."
           : "Google sign-in could not be completed. Please try again or sign in with your email and password.";
       genericError(message);

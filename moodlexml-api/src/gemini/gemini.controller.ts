@@ -22,9 +22,9 @@ export class GeminiController {
 
   /**
    * Preserves the original v1 response text contract with locally built XML.
-   * @param request Instructor source text.
-   * @param session Authenticated Better Auth session.
-   * @returns JSON text containing XML and the legacy preview.
+   * @param {GeneratePromptDto} request Instructor source text.
+   * @param {UserSession} session Authenticated Better Auth session.
+   * @returns {Promise<string>} JSON text containing XML and the legacy preview.
    */
   @Post('generate')
   @Header('Cache-Control', 'no-store')
@@ -44,9 +44,9 @@ export class GeminiController {
 
   /**
    * Returns validated question data for editing through the v2 API.
-   * @param request Instructor source questions and answer key.
-   * @param session The authenticated Better Auth session.
-   * @returns The validated quiz contract.
+   * @param {GeneratePromptDto} request Instructor source questions and answer key.
+   * @param {UserSession} session The authenticated Better Auth session.
+   * @returns {Promise<Quiz>} The validated quiz contract.
    */
   @Version('2')
   @Post('generate')
@@ -60,10 +60,10 @@ export class GeminiController {
 
   /**
    * Validates the latest instructor edits and exports XML without contacting AI.
-   * @param quiz The entire edited schemaVersion=1 quiz object.
-   * @param session Authenticated Better Auth session.
-   * @param response The HTTP response carrying the download.
-   * @returns The generated XML response.
+   * @param {unknown} quiz The entire edited schemaVersion=1 quiz object.
+   * @param {UserSession} session Authenticated Better Auth session.
+   * @param {Response} response The HTTP response carrying the download.
+   * @returns {Response} The generated XML response.
    */
   @Version('2')
   @Post('export')

@@ -42,8 +42,8 @@ export const MAX_QUIZ_BYTES = 1_000_000;
 /**
  * Validates untrusted JSON without coercing or repairing assessment content.
  * Used by the API and the frontend editor; messages never include user content.
- * @param value The untrusted model response or edited quiz.
- * @returns Field paths and actionable validation messages; empty when valid.
+ * @param {unknown} value The untrusted model response or edited quiz.
+ * @returns {QuizIssue[]} Field paths and actionable validation messages; empty when valid.
  */
 export function validateQuiz(value: unknown): QuizIssue[] {
   const issues: QuizIssue[] = [];
@@ -51,7 +51,7 @@ export function validateQuiz(value: unknown): QuizIssue[] {
     issues.push({ path, message });
   };
   const record = (v: unknown): v is Record<string, unknown> =>
-    v !== null && typeof v === 'object' && !Array.isArray(v);
+    null !== v && 'object' === typeof v && !Array.isArray(v);
   const keys = (
     v: Record<string, unknown>,
     allowed: string[],
@@ -61,7 +61,7 @@ export function validateQuiz(value: unknown): QuizIssue[] {
       issue(path, 'Remove unsupported fields.');
   };
   const text = (v: unknown, path: string, max: number, required = false) => {
-    if (typeof v !== 'string' || v.length > max || (required && !v.trim())) {
+    if ('string' !== typeof v || v.length > max || (required && !v.trim())) {
       issue(
         path,
         `${required ? 'Enter non-blank text' : 'Enter text'} of at most ${max} characters.`,
@@ -81,7 +81,7 @@ export function validateQuiz(value: unknown): QuizIssue[] {
   )
     issue('quiz', 'Reduce the quiz to at most 1 MB of UTF-8 JSON.');
   keys(value, ['schemaVersion', 'questions'], 'quiz');
-  if (value.schemaVersion !== 1)
+  if (1 !== value.schemaVersion)
     issue('schemaVersion', 'Use quiz schemaVersion 1.');
   if (
     !Array.isArray(value.questions) ||
@@ -140,7 +140,7 @@ export function validateQuiz(value: unknown): QuizIssue[] {
         issue(`${p}.tags`, 'Remove duplicate tags.');
     }
     if (
-      typeof q.defaultGrade !== 'number' ||
+      'number' !== typeof q.defaultGrade ||
       !Number.isFinite(q.defaultGrade) ||
       q.defaultGrade <= 0 ||
       q.defaultGrade > 100
@@ -150,23 +150,23 @@ export function validateQuiz(value: unknown): QuizIssue[] {
         'Enter a grade greater than 0 and at most 100.',
       );
     }
-    if (typeof q.single !== 'boolean')
+    if ('boolean' !== typeof q.single)
       issue(`${p}.single`, 'Specify whether one answer is selected.');
-    if (typeof q.caseSensitive !== 'boolean')
+    if ('boolean' !== typeof q.caseSensitive)
       issue(`${p}.caseSensitive`, 'Specify case sensitivity.');
     if (!['ai-suggested', 'unknown'].includes(q.answerSource as string))
       issue(
         `${p}.answerSource`,
         'Use ai-suggested or unknown; supplied answers cannot be verified.',
       );
-    if (q.type !== 'multiple-choice' && q.single !== true)
+    if ('multiple-choice' !== q.type && true !== q.single)
       issue(`${p}.single`, 'Use single=true for this type.');
-    if (q.type !== 'short-answer' && q.caseSensitive !== false)
+    if ('short-answer' !== q.type && false !== q.caseSensitive)
       issue(
         `${p}.caseSensitive`,
         'Case sensitivity applies only to short answers.',
       );
-    if (q.type !== 'essay' && q.expectedAnswer !== '')
+    if ('essay' !== q.type && '' !== q.expectedAnswer)
       issue(`${p}.expectedAnswer`, 'Expected answer applies only to essays.');
     if (!Array.isArray(q.answers) || q.answers.length > 20) {
       issue(`${p}.answers`, 'Use an answer array with at most 20 answers.');
@@ -182,8 +182,8 @@ export function validateQuiz(value: unknown): QuizIssue[] {
       keys(a, ['text', 'fraction', 'feedback'], ap);
       text(a.text, `${ap}.text`, 5000, true);
       if (
-        q.type === 'short-answer' &&
-        typeof a.text === 'string' &&
+        'short-answer' === q.type &&
+        'string' === typeof a.text &&
         a.text.includes('*')
       )
         issue(
@@ -192,16 +192,16 @@ export function validateQuiz(value: unknown): QuizIssue[] {
         );
       text(a.feedback, `${ap}.feedback`, 5000);
       if (
-        typeof a.fraction !== 'number' ||
+        'number' !== typeof a.fraction ||
         !GRADE_FRACTIONS.includes(Math.abs(a.fraction))
       ) {
         issue(`${ap}.fraction`, 'Choose a supported Moodle grade percentage.');
       }
     });
     const fractions = answers.map((a: unknown) =>
-      record(a) && typeof a.fraction === 'number' ? a.fraction : NaN,
+      record(a) && 'number' === typeof a.fraction ? a.fraction : NaN,
     );
-    if (q.type === 'essay') {
+    if ('essay' === q.type) {
       if (answers.length)
         issue(
           `${p}.answers`,
@@ -210,37 +210,37 @@ export function validateQuiz(value: unknown): QuizIssue[] {
     } else {
       if (!answers.length) issue(`${p}.answers`, 'Add at least one answer.');
       const names = answers.map((a: unknown) =>
-        record(a) && typeof a.text === 'string' ? a.text.trim() : '',
+        record(a) && 'string' === typeof a.text ? a.text.trim() : '',
       );
       const distinctNames =
-        q.type === 'short-answer' && !q.caseSensitive
+        'short-answer' === q.type && !q.caseSensitive
           ? names.map((name) => name.toLowerCase())
           : names;
       if (new Set(distinctNames).size !== distinctNames.length)
         issue(`${p}.answers`, 'Answer texts must be distinct.');
-      if (q.type === 'multiple-choice' && answers.length < 2)
+      if ('multiple-choice' === q.type && answers.length < 2)
         issue(`${p}.answers`, 'Add at least two choices.');
       if (
-        q.type === 'true/false' &&
-        (answers.length !== 2 ||
-          !answers.some((a: unknown) => record(a) && a.text === 'true') ||
-          !answers.some((a: unknown) => record(a) && a.text === 'false'))
+        'true/false' === q.type &&
+        (2 !== answers.length ||
+          !answers.some((a: unknown) => record(a) && 'true' === a.text) ||
+          !answers.some((a: unknown) => record(a) && 'false' === a.text))
       )
         issue(`${p}.answers`, 'Use exactly true and false answers.');
       if (
-        q.type === 'true/false' ||
-        (q.type === 'multiple-choice' && q.single)
+        'true/false' === q.type ||
+        ('multiple-choice' === q.type && q.single)
       ) {
         if (
-          fractions.filter((f) => f === 100).length !== 1 ||
-          fractions.some((f) => f !== 0 && f !== 100)
+          1 !== fractions.filter((f) => f === 100).length ||
+          fractions.some((f) => 0 !== f && 100 !== f)
         )
           issue(
             `${p}.answers`,
             'Set exactly one answer to 100% and the others to 0%.',
           );
       }
-      if (q.type === 'multiple-choice' && q.single === false) {
+      if ('multiple-choice' === q.type && false === q.single) {
         const total = fractions
           .filter((f) => f > 0)
           .reduce((sum, f) => sum + f, 0);
@@ -256,7 +256,7 @@ export function validateQuiz(value: unknown): QuizIssue[] {
           );
       }
       if (
-        q.type === 'short-answer' &&
+        'short-answer' === q.type &&
         (!fractions.includes(100) || fractions.some((f) => f <= 0))
       )
         issue(

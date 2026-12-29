@@ -52,7 +52,7 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
               .join(" ");
           const field = (name: string) => ({ isInvalid: Boolean(message(name)), hint: message(name) || undefined, validationBehavior: "aria" as const });
           const fractions =
-            q.type === "short-answer"
+            "short-answer" === q.type
               ? GRADE_FRACTIONS.filter((f) => f > 0)
               : q.single
                 ? [0, 100]
@@ -70,7 +70,7 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
                     Question {index + 1} · {q.type}
                   </h3>
                   <p className="mt-1 text-sm text-tertiary">
-                    {q.answerSource === "ai-suggested"
+                    {"ai-suggested" === q.answerSource
                       ? "Original answer marked AI-suggested by the model. Verify all edits."
                       : "Original answer origin could not be verified. Check against your source."}
                   </p>
@@ -112,13 +112,13 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
                 onChange={(generalFeedback) => update(index, { generalFeedback })}
                 {...field("generalFeedback")}
               />
-              {q.type === "multiple-choice" && (
+              {"multiple-choice" === q.type && (
                 <Checkbox label="Allow multiple responses" isSelected={!q.single} onChange={(multiple) => update(index, { single: !multiple })} />
               )}
-              {q.type === "short-answer" && (
+              {"short-answer" === q.type && (
                 <Checkbox label="Case-sensitive answers" isSelected={q.caseSensitive} onChange={(caseSensitive) => update(index, { caseSensitive })} />
               )}
-              {q.type === "essay" ? (
+              {"essay" === q.type ? (
                 <TextArea
                   label="Grading guidance (for Moodle graders)"
                   rows={4}
@@ -130,7 +130,7 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
               ) : (
                 <div className="space-y-4">
                   <p className="text-sm text-tertiary">
-                    {q.type === "short-answer"
+                    {"short-answer" === q.type
                       ? "Add accepted answers and their grades. Include at least one 100% answer."
                       : q.single
                         ? "Set one correct answer to 100% and all others to 0%."
@@ -139,13 +139,13 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
                   {q.answers.map((answer, answerIndex) => (
                     <fieldset key={answerIndex} className="space-y-3 rounded-lg border border-secondary p-4">
                       <legend className="px-1 text-sm font-medium">
-                        {q.type === "short-answer" ? "Accepted answer" : "Choice"} {answerIndex + 1}
+                        {"short-answer" === q.type ? "Accepted answer" : "Choice"} {answerIndex + 1}
                       </legend>
                       <TextArea
                         label="Answer text"
                         rows={2}
                         value={answer.text}
-                        isReadOnly={q.type === "true/false"}
+                        isReadOnly={"true/false" === q.type}
                         maxLength={5000}
                         onChange={(text) => updateAnswer(index, answerIndex, { text })}
                         {...field(`answers.${answerIndex}.text`)}
@@ -164,7 +164,7 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
                         onChange={(feedback) => updateAnswer(index, answerIndex, { feedback })}
                         {...field(`answers.${answerIndex}.feedback`)}
                       />
-                      {q.type !== "true/false" && (
+                      {"true/false" !== q.type && (
                         <Button
                           size="sm"
                           color="secondary"
@@ -181,12 +181,12 @@ export function QuizReview({ quiz, onChange, onExport, isExporting, isGenerating
                       {message("answers")}
                     </p>
                   )}
-                  {q.type !== "true/false" && (
+                  {"true/false" !== q.type && (
                     <Button
                       color="secondary"
                       size="sm"
                       isDisabled={q.answers.length >= 20}
-                      onClick={() => update(index, { answers: [...q.answers, { text: "", fraction: q.type === "short-answer" ? 100 : 0, feedback: "" }] })}
+                      onClick={() => update(index, { answers: [...q.answers, { text: "", fraction: "short-answer" === q.type ? 100 : 0, feedback: "" }] })}
                     >
                       Add answer
                     </Button>

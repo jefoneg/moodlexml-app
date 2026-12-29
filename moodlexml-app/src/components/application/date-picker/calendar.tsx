@@ -51,7 +51,7 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
 
     return (
         <ContextWrapper>
-            <AriaCalendar {...props} className={(state) => cx("flex flex-col gap-3", typeof className === "function" ? className(state) : className)}>
+            <AriaCalendar {...props} className={(state) => cx("flex flex-col gap-3", "function" === typeof className ? className(state) : className)}>
                 {({ state }) => (
                     <>
                         <header className="flex items-center justify-between">
@@ -89,7 +89,7 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                                 {(date) => (
                                     <CalendarCell
                                         date={date}
-                                        isHighlighted={highlightedDates?.some((highlightedDate) => date.compare(highlightedDate) === 0)}
+                                        isHighlighted={highlightedDates?.some((highlightedDate) => 0 === date.compare(highlightedDate))}
                                     />
                                 )}
                             </AriaCalendarGridBody>

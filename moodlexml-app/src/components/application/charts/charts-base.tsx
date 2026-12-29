@@ -9,18 +9,18 @@ import { cx } from "@/utils/cx";
 /**
  * Selects evenly spaced items from an array. Used for rendering
  * certain number of x-axis labels.
- * @param dataArray - The array of items to select from.
- * @param count - The number of items to select.
- * @returns The selected items.
+ * @param {T} dataArray The array of items to select from.
+ * @param {number} count The number of items to select.
+ * @returns {Array<T[number]>} The selected items.
  */
 export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray: T, count: number): Array<T[number]> => {
-    if (!dataArray || dataArray.length === 0) {
+    if (!dataArray || 0 === dataArray.length) {
         return [];
     }
 
     const selectedItems: Array<T[number]> = [];
 
-    if (dataArray.length === 1) {
+    if (1 === dataArray.length) {
         for (let i = 0; i < count; i++) {
             selectedItems.push(dataArray[0]);
         }
@@ -38,12 +38,12 @@ export const selectEvenlySpacedItems = <T extends readonly unknown[]>(dataArray:
 
 /**
  * Renders the legend content for a chart.
- * @param reversed - Whether to reverse the payload.
- * @param payload - The payload of the legend.
- * @param align - The alignment of the legend.
- * @param layout - The layout of the legend.
- * @param className - The class name of the legend.
- * @returns The legend content.
+ * @param {boolean | undefined} reversed Whether to reverse the payload.
+ * @param {LegendContentProps['payload']} payload The payload of the legend.
+ * @param {LegendContentProps['align']} align The alignment of the legend.
+ * @param {LegendContentProps['layout']} layout The layout of the legend.
+ * @param {string | undefined} className The class name of the legend.
+ * @returns {JSX.Element} The legend content.
  */
 export const ChartLegendContent = ({ reversed, payload, align, layout, className }: LegendContentProps & { reversed?: boolean; className?: string }) => {
     payload = reversed ? payload?.toReversed() : payload;
@@ -52,9 +52,9 @@ export const ChartLegendContent = ({ reversed, payload, align, layout, className
         <ul
             className={cx(
                 "flex",
-                layout === "vertical"
-                    ? `flex-col gap-1 pl-4 ${align === "center" ? "items-center" : align === "right" ? "items-start" : "items-start"}`
-                    : `flex-row gap-3 ${align === "center" ? "justify-center" : align === "right" ? "justify-end" : "justify-start"}`,
+                "vertical" === layout
+                    ? `flex-col gap-1 pl-4 ${"center" === align ? "items-center" : "right" === align ? "items-start" : "items-start"}`
+                    : `flex-row gap-3 ${"center" === align ? "justify-center" : "right" === align ? "justify-end" : "justify-start"}`,
                 className,
             )}
         >
@@ -89,7 +89,7 @@ export const ChartTooltipContent = ({ active, payload, label, isRadialChart, isP
         return null;
     }
 
-    const isSingleDataPoint = payload.length === 1;
+    const isSingleDataPoint = 1 === payload.length;
 
     // If it's a single data point, we use the value as the title and
     // the name as the secondary title.

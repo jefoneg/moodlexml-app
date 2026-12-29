@@ -83,7 +83,7 @@ export const InputTags = ({
     className,
     hideRequiredIndicator,
 }: InputTagsProps) => {
-    const isControlled = value !== undefined;
+    const isControlled = undefined !== value;
     const idCounter = useRef(0);
     const nextId = () => idCounter.current++;
 
@@ -185,7 +185,7 @@ export const InputTags = ({
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         const input = event.currentTarget;
-        const isCaretAtStart = input.selectionStart === 0 && input.selectionEnd === 0;
+        const isCaretAtStart = 0 === input.selectionStart && 0 === input.selectionEnd;
 
         switch (event.key) {
             case "Enter":
@@ -195,7 +195,7 @@ export const InputTags = ({
                 }
                 break;
             case "Backspace":
-                if (isCaretAtStart && inputValue === "") {
+                if (isCaretAtStart && "" === inputValue) {
                     focusLastTag();
                 }
                 break;
@@ -208,7 +208,7 @@ export const InputTags = ({
     };
 
     const handleTagGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "ArrowRight") {
+        if ("ArrowRight" === event.key) {
             const tagEls = tagGroupRef.current?.querySelectorAll<HTMLElement>('[role="row"]');
             if (tagEls && tagEls.length > 0) {
                 const lastTag = tagEls[tagEls.length - 1];
@@ -219,7 +219,7 @@ export const InputTags = ({
         }
     };
 
-    const isEmpty = entries.length === 0;
+    const isEmpty = 0 === entries.length;
     const hasTrailingIcon = tooltip || isInvalid;
 
     const sizes = sortCx({
@@ -257,10 +257,10 @@ export const InputTags = ({
             >
                 {({ isDisabled }) => (
                     <>
-                        <div className={cx("relative flex w-full flex-1 flex-row flex-wrap items-center justify-start", size === "sm" ? "gap-1.5" : "gap-2")}>
+                        <div className={cx("relative flex w-full flex-1 flex-row flex-wrap items-center justify-start", "sm" === size ? "gap-1.5" : "gap-2")}>
                             {!isEmpty && (
                                 <div ref={tagGroupRef} onKeyDown={handleTagGroupKeyDown} className="contents">
-                                    <TagGroup label={label || "Tags"} size={size === "lg" ? "md" : size} onRemove={handleRemove} className="contents">
+                                    <TagGroup label={label || "Tags"} size={"lg" === size ? "md" : size} onRemove={handleRemove} className="contents">
                                         <TagList className="flex flex-wrap gap-1.5 focus:outline-hidden" items={entries}>
                                             {(item) => (
                                                 <Tag
@@ -314,7 +314,7 @@ export const InputTags = ({
             </AriaGroup>
 
             {hint && (
-                <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                     {hint}
                 </HintText>
             )}

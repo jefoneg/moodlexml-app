@@ -5,11 +5,11 @@ import type { Quiz } from './quiz-contract';
 
 /**
  * Validates a quiz at either trust boundary without returning assessment text in errors.
- * @param value The parsed model response or export request.
- * @param model Whether validation errors originated at the provider.
- * @returns The validated quiz.
- * @throws BadGatewayException For invalid model output.
- * @throws BadRequestException For invalid edits.
+ * @param {unknown} value The parsed model response or export request.
+ * @param {boolean} model Whether validation errors originated at the provider.
+ * @returns {Quiz} The validated quiz.
+ * @throws {BadGatewayException} For invalid model output.
+ * @throws {BadRequestException} For invalid edits.
  */
 export function requireQuiz(value: unknown, model = false): Quiz {
   const issues = validateQuiz(value);
@@ -28,8 +28,8 @@ export function requireQuiz(value: unknown, model = false): Quiz {
 
 /**
  * Parses strict structured JSON, rejecting truncation, code fences and non-JSON output.
- * @param response The provider response text.
- * @returns A validated quiz.
+ * @param {string | undefined} response The provider response text.
+ * @returns {Quiz} A validated quiz.
  */
 export function parseModelQuiz(response: string | undefined): Quiz {
   if (!response || Buffer.byteLength(response, 'utf8') > MAX_QUIZ_BYTES) {
@@ -54,8 +54,8 @@ export function parseModelQuiz(response: string | undefined): Quiz {
 
 /**
  * Builds Moodle XML solely from validated data, using literal plain text.
- * @param value A model quiz or the instructor's latest edits.
- * @returns A UTF-8 Moodle XML document with escaped text and attributes.
+ * @param {unknown} value A model quiz or the instructor's latest edits.
+ * @returns {string} A UTF-8 Moodle XML document with escaped text and attributes.
  */
 export function exportQuiz(value: unknown): string {
   const quiz = requireQuiz(value);
@@ -80,13 +80,13 @@ export function exportQuiz(value: unknown): string {
       penalty: 0,
       hidden: 0,
       generalfeedback: formatted(q.generalFeedback),
-      ...(q.type === 'multiple-choice'
+      ...('multiple-choice' === q.type
         ? { single: q.single, shuffleanswers: 1, answernumbering: 'abc' }
         : {}),
-      ...(q.type === 'short-answer'
+      ...('short-answer' === q.type
         ? { usecase: q.caseSensitive ? 1 : 0 }
         : {}),
-      ...(q.type === 'essay'
+      ...('essay' === q.type
         ? {
             responseformat: 'editor',
             responserequired: 1,
@@ -124,9 +124,9 @@ export function legacyPreview(quiz: Quiz) {
     type: q.type,
     question: q.text,
     tags: q.tags,
-    ...(q.type === 'short-answer'
+    ...('short-answer' === q.type
       ? { acceptableAnswers: q.answers.map((a) => a.text) }
-      : q.type === 'essay'
+      : 'essay' === q.type
         ? { expectedAnswer: q.expectedAnswer }
         : {
             choices: q.answers.map((a) => a.text),

@@ -56,7 +56,7 @@ const CarouselRoot = ({ orientation = "horizontal", opts, setApi, plugins, class
     const [carouselRef, api] = useEmblaCarousel(
         {
             ...opts,
-            axis: orientation === "horizontal" ? "x" : "y",
+            axis: "horizontal" === orientation ? "x" : "y",
         },
         plugins,
     );
@@ -89,10 +89,10 @@ const CarouselRoot = ({ orientation = "horizontal", opts, setApi, plugins, class
 
     const handleKeyDown = useCallback(
         (event: KeyboardEvent<HTMLDivElement>) => {
-            if (event.key === "ArrowLeft") {
+            if ("ArrowLeft" === event.key) {
                 event.preventDefault();
                 scrollPrev();
-            } else if (event.key === "ArrowRight") {
+            } else if ("ArrowRight" === event.key) {
                 event.preventDefault();
                 scrollNext();
             }
@@ -127,7 +127,7 @@ const CarouselRoot = ({ orientation = "horizontal", opts, setApi, plugins, class
                 carouselRef,
                 api: api,
                 opts,
-                orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
+                orientation: orientation || ("y" === opts?.axis ? "vertical" : "horizontal"),
                 scrollPrev,
                 scrollNext,
                 canScrollPrev,
@@ -155,7 +155,7 @@ const CarouselContent = ({ className, overflowHidden = true, ...props }: Carouse
 
     return (
         <div ref={carouselRef} className={cx("h-full w-full", overflowHidden && "overflow-hidden")}>
-            <div className={cx("flex max-h-full", orientation === "horizontal" ? "" : "flex-col", className)} {...props} />
+            <div className={cx("flex max-h-full", "horizontal" === orientation ? "" : "flex-col", className)} {...props} />
         </div>
     );
 };
@@ -187,20 +187,20 @@ interface TriggerProps {
 const Trigger = ({ className, children, asChild, direction, style, ...props }: TriggerProps) => {
     const { scrollPrev, canScrollNext, scrollNext, canScrollPrev } = useCarousel();
 
-    const isDisabled = direction === "prev" ? !canScrollPrev : !canScrollNext;
+    const isDisabled = "prev" === direction ? !canScrollPrev : !canScrollNext;
 
     const handleClick = () => {
         if (isDisabled) return;
 
-        direction === "prev" ? scrollPrev() : scrollNext();
+        "prev" === direction ? scrollPrev() : scrollNext();
     };
 
-    const computedClassName = typeof className === "function" ? className({ isDisabled }) : className;
+    const computedClassName = "function" === typeof className ? className({ isDisabled }) : className;
 
-    const defaultAriaLabel = direction === "prev" ? "Previous slide" : "Next slide";
+    const defaultAriaLabel = "prev" === direction ? "Previous slide" : "Next slide";
 
     // If the children is a render prop, we need to pass the necessary props to the render prop.
-    if (typeof children === "function") {
+    if ("function" === typeof children) {
         return <>{children({ isDisabled, onClick: handleClick })}</>;
     }
 
@@ -254,12 +254,12 @@ const CarouselIndicator = ({ index, isSelected = false, children, asChild, class
     const handleClick = () => {
         api?.scrollTo(index);
     };
-    const computedClassName = typeof className === "function" ? className({ isSelected }) : className;
+    const computedClassName = "function" === typeof className ? className({ isSelected }) : className;
 
     const defaultAriaLabel = "Go to slide" + (index + 1);
 
     // If the children is a render prop, we need to pass the necessary props to the render prop.
-    if (typeof children === "function") {
+    if ("function" === typeof children) {
         return <>{children({ isSelected, onClick: handleClick })}</>;
     }
 
@@ -290,7 +290,7 @@ const CarouselIndicatorGroup = ({ children, ...props }: CarouselIndicatorGroupPr
     const { scrollSnaps } = useCarousel();
 
     // If the children is a render prop, we need to pass the index to the render prop.
-    if (typeof children === "function") {
+    if ("function" === typeof children) {
         return <nav {...props}>{scrollSnaps.map((index) => children({ index }))}</nav>;
     }
 

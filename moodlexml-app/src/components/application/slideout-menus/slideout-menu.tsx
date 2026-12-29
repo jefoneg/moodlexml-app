@@ -21,7 +21,7 @@ export const ModalOverlay = (props: ModalOverlayProps) => {
                     "fixed inset-0 flex min-h-dvh w-full items-center justify-end bg-overlay/70 pl-6 outline-hidden ease-linear md:pl-10",
                     state.isEntering && "duration-300 animate-in fade-in",
                     state.isExiting && "duration-500 animate-out fade-out",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         />
@@ -39,7 +39,7 @@ export const Modal = (props: ModalProps) => (
                 "inset-y-0 right-0 h-full w-full max-w-100 shadow-xl transition",
                 state.isEntering && "duration-300 animate-in slide-in-from-right",
                 state.isExiting && "duration-500 animate-out slide-out-to-right",
-                typeof props.className === "function" ? props.className(state) : props.className,
+                "function" === typeof props.className ? props.className(state) : props.className,
             )
         }
     />
@@ -69,11 +69,11 @@ interface SlideoutMenuProps extends Omit<AriaModalOverlayProps, "children">, Ref
 const Menu = ({ children, dialogClassName, ...props }: SlideoutMenuProps) => {
     return (
         <ModalOverlay {...props}>
-            <Modal className={(state) => cx(typeof props.className === "function" ? props.className(state) : props.className)}>
+            <Modal className={(state) => cx("function" === typeof props.className ? props.className(state) : props.className)}>
                 {(state) => (
                     <Dialog className={dialogClassName}>
                         {({ close }) => {
-                            return typeof children === "function" ? children({ ...state, close }) : children;
+                            return "function" === typeof children ? children({ ...state, close }) : children;
                         }}
                     </Dialog>
                 )}

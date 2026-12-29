@@ -13,6 +13,7 @@ import { quizFixture } from './quiz.fixture';
 
 const mockGenerateContent = jest.fn();
 jest.mock('@google/genai', () => ({
+  ThinkingLevel: { MINIMAL: 'MINIMAL' },
   GoogleGenAI: jest.fn().mockImplementation(() => ({
     models: { generateContent: mockGenerateContent },
   })),

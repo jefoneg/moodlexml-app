@@ -38,7 +38,7 @@ describe('SignInDto', () => {
     expect(errors.map(({ property }) => property)).toEqual(
       expect.arrayContaining(['email', 'password']),
     );
-    expect(errors.find(({ property }) => property === 'password')?.constraints)
+    expect(errors.find(({ property }) => 'password' === property)?.constraints)
       .toHaveProperty('isString');
   });
 

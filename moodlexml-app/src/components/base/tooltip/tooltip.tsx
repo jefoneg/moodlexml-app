@@ -102,7 +102,7 @@ interface TooltipTriggerProps extends AriaButtonProps {}
 
 export const TooltipTrigger = ({ children, className, ...buttonProps }: TooltipTriggerProps) => {
     return (
-        <AriaButton {...buttonProps} className={(values) => cx("h-max w-max outline-hidden", typeof className === "function" ? className(values) : className)}>
+        <AriaButton {...buttonProps} className={(values) => cx("h-max w-max outline-hidden", "function" === typeof className ? className(values) : className)}>
             {children}
         </AriaButton>
     );

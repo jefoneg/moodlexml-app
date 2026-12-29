@@ -44,7 +44,7 @@ interface LoadingIndicatorProps {
 
 export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: LoadingIndicatorProps) => {
     const renderSpinner = () => {
-        if (type === "line-spinner") {
+        if ("line-spinner" === type) {
             return (
                 <svg className={cx("animate-spin", styles[size].spinner)} viewBox="0 0 32 32" fill="none">
                     <circle
@@ -62,7 +62,7 @@ export const LoadingIndicator = ({ type = "line-simple", size = "sm", label }: L
             );
         }
 
-        if (type === "dot-circle") {
+        if ("dot-circle" === type) {
             return (
                 <svg className={cx("animate-spin text-fg-brand-primary", styles[size].spinner)} viewBox="0 0 36 36" fill="none">
                     <path

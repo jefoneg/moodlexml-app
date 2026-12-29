@@ -164,7 +164,7 @@ export const TagSelectBase = ({
                     // This keeps the combobox popover open and the input value unchanged when an item is selected.
                     value={null}
                     onChange={onSelectionChange}
-                    className={(state) => cx("flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}
+                    className={(state) => cx("flex flex-col gap-1.5", "function" === typeof className ? className(state) : className)}
                     {...props}
                 >
                     {(state) => (
@@ -194,7 +194,7 @@ export const TagSelectBase = ({
                             </Popover>
 
                             {props.hint && (
-                                <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-xs")}>
+                                <HintText isInvalid={state.isInvalid} className={cx("sm" === size && "text-xs")}>
                                     {props.hint}
                                 </HintText>
                             )}
@@ -212,9 +212,9 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
     const comboBoxStateContext = useContext(ComboBoxStateContext);
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        const isCaretAtStart = event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0;
+        const isCaretAtStart = 0 === event.currentTarget.selectionStart && 0 === event.currentTarget.selectionEnd;
 
-        if (!isCaretAtStart && event.currentTarget.value !== "") {
+        if (!isCaretAtStart && "" !== event.currentTarget.value) {
             return;
         }
 
@@ -238,7 +238,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
 
     const handleTagKeyDown = (event: KeyboardEvent<HTMLButtonElement>, value: Key) => {
         // Do nothing when tab is clicked to move focus from the tag to the input element.
-        if (event.key === "Tab") {
+        if ("Tab" === event.key) {
             return;
         }
 
@@ -271,7 +271,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
         }
     };
 
-    const isSelectionEmpty = tagSelectContext?.selectedItems?.items?.length === 0;
+    const isSelectionEmpty = 0 === tagSelectContext?.selectedItems?.items?.length;
 
     return (
         <div className="relative flex w-full min-w-0 flex-1 flex-row flex-wrap items-center justify-start gap-1.5">
@@ -281,7 +281,7 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                         key={value.id}
                         className={cx(
                             "flex min-w-0 items-center rounded-md bg-primary ring-1 ring-primary ring-inset",
-                            size === "sm" ? "px-1 py-0.75" : "py-0.5 pr-1 pl-1.25",
+                            "sm" === size ? "px-1 py-0.75" : "py-0.5 pr-1 pl-1.25",
                         )}
                     >
                         <Avatar size="xs" alt={value?.label} src={value?.avatarUrl} className="size-4" />
@@ -289,14 +289,14 @@ const InnerTagSelect = ({ isDisabled, shortcut, shortcutClassName, placeholder, 
                         <p
                             className={cx(
                                 "truncate font-medium whitespace-nowrap text-secondary select-none",
-                                size === "sm" ? "ml-1 text-xs" : "ml-1.25 text-sm",
+                                "sm" === size ? "ml-1 text-xs" : "ml-1.25 text-sm",
                             )}
                         >
                             {tagSelectContext.valueFormatter ? tagSelectContext.valueFormatter(value) : value?.label}
                         </p>
 
                         <TagCloseX
-                            size={size === "sm" ? "sm" : "md"}
+                            size={"sm" === size ? "sm" : "md"}
                             isDisabled={isDisabled}
                             className="ml-0.75"
                             // For workaround, onKeyDown is added to the button
@@ -371,7 +371,7 @@ export const TagSelectTagsValue = ({
 
                     // Overwrite vertical padding for small size when there are selected items
                     // to prevent height jump because the tags are taller than the input text.
-                    size === "sm" && selectedItemsCount > 0 && "py-1.5",
+                    "sm" === size && selectedItemsCount > 0 && "py-1.5",
                 )
             }
         >

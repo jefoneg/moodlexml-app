@@ -15,9 +15,9 @@ export const TagCheckbox = ({ className, isFocused, isSelected, isDisabled, size
         <div
             className={cx(
                 "flex cursor-pointer appearance-none items-center justify-center rounded bg-primary ring-1 ring-primary ring-inset",
-                size === "sm" && "size-3.5",
-                size === "md" && "size-4",
-                size === "lg" && "size-4.5",
+                "sm" === size && "size-3.5",
+                "md" === size && "size-4",
+                "lg" === size && "size-4.5",
                 isSelected && "bg-brand-solid ring-brand-solid",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isDisabled && !isSelected && "bg-tertiary",
@@ -31,9 +31,9 @@ export const TagCheckbox = ({ className, isFocused, isSelected, isDisabled, size
                 fill="none"
                 className={cx(
                     "pointer-events-none absolute text-fg-white opacity-0 transition-inherit-all",
-                    size === "sm" && "size-2.5",
-                    size === "md" && "size-3",
-                    size === "lg" && "size-3.5",
+                    "sm" === size && "size-2.5",
+                    "md" === size && "size-3",
+                    "lg" === size && "size-3.5",
                     isSelected && "opacity-100",
                 )}
             >

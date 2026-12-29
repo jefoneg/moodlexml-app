@@ -1,9 +1,9 @@
 ﻿export class PromptHelper {
   /**
    * Requests concise structured question data; the API validates it and builds Moodle XML.
-   * @param questions Instructor source questions.
-   * @param answerKeys Instructor source answer key, possibly empty.
-   * @returns Short instructions followed by JSON-encoded source data.
+   * @param {string} questions Instructor source questions.
+   * @param {string} answerKeys Instructor source answer key, possibly empty.
+   * @returns {string} Short instructions followed by JSON-encoded source data.
    */
   public static generateMoodleXMLPrompt(
     questions: string,
