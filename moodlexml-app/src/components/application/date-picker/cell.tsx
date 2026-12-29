@@ -33,7 +33,7 @@ export const CalendarCell = ({ date, isHighlighted, showOutOfRangeDates = false,
 
     const lastDayOfMonth = new Date(date.year, date.month, 0).getDate();
     const isLastDayOfMonth = date.day === lastDayOfMonth;
-    const isFirstDayOfMonth = date.day === 1;
+    const isFirstDayOfMonth = 1 === date.day;
 
     const isTodayDate = isToday(date, getLocalTimeZone());
 
@@ -42,8 +42,8 @@ export const CalendarCell = ({ date, isHighlighted, showOutOfRangeDates = false,
             {...props}
             date={date}
             className={({ isDisabled, isFocusVisible, isSelectionStart, isSelectionEnd, isSelected, isOutsideMonth }) => {
-                const isRoundedLeft = isSelectionStart || dayOfWeek === 0;
-                const isRoundedRight = isSelectionEnd || dayOfWeek === 6;
+                const isRoundedLeft = isSelectionStart || 0 === dayOfWeek;
+                const isRoundedRight = isSelectionEnd || 6 === dayOfWeek;
 
                 return cx(
                     "relative size-10 focus:outline-hidden",

@@ -14,11 +14,11 @@ import { cx } from "@/utils/cx";
 
 /**
  * Returns a human-readable file size.
- * @param bytes - The size of the file in bytes.
- * @returns A string representing the file size in a human-readable format.
+ * @param {number} bytes The size of the file in bytes.
+ * @returns {string} A human-readable file size.
  */
 export const getReadableFileSize = (bytes: number) => {
-    if (bytes === 0) return "0 KB";
+    if (0 === bytes) return "0 KB";
 
     const suffixes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 
@@ -151,7 +151,7 @@ export const FileUploadDropZone = ({
         });
 
         // Handle oversized files
-        if (oversizedFiles.length > 0 && typeof onSizeLimitExceed === "function") {
+        if (oversizedFiles.length > 0 && "function" === typeof onSizeLimitExceed) {
             const dataTransfer = new DataTransfer();
             oversizedFiles.forEach((file) => dataTransfer.items.add(file));
 
@@ -160,14 +160,14 @@ export const FileUploadDropZone = ({
         }
 
         // Handle accepted files
-        if (acceptedFiles.length > 0 && typeof onDropFiles === "function") {
+        if (acceptedFiles.length > 0 && "function" === typeof onDropFiles) {
             const dataTransfer = new DataTransfer();
             acceptedFiles.forEach((file) => dataTransfer.items.add(file));
             onDropFiles(dataTransfer.files);
         }
 
         // Handle unaccepted files
-        if (unacceptedFiles.length > 0 && typeof onDropUnacceptedFiles === "function") {
+        if (unacceptedFiles.length > 0 && "function" === typeof onDropUnacceptedFiles) {
             const unacceptedDataTransfer = new DataTransfer();
             unacceptedFiles.forEach((file) => unacceptedDataTransfer.items.add(file));
 
@@ -258,7 +258,7 @@ export interface FileListItemProps {
 }
 
 export const FileListItemProgressBar = ({ name, size, progress, failed, type, fileIconVariant, onDelete, onRetry, className }: FileListItemProps) => {
-    const isComplete = progress === 100;
+    const isComplete = 100 === progress;
 
     return (
         <motion.li
@@ -315,7 +315,7 @@ export const FileListItemProgressBar = ({ name, size, progress, failed, type, fi
 };
 
 export const FileListItemProgressFill = ({ name, size, progress, failed, type, fileIconVariant, onDelete, onRetry, className }: FileListItemProps) => {
-    const isComplete = progress === 100;
+    const isComplete = 100 === progress;
 
     return (
         <motion.li layout="position" className={cx("relative flex gap-3 overflow-hidden rounded-xl bg-primary p-4", className)}>

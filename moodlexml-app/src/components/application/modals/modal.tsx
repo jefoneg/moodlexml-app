@@ -18,7 +18,7 @@ export const ModalOverlay = (props: AriaModalOverlayProps) => {
                     // Animations
                     state.isEntering && "duration-300 ease-out animate-in fade-in",
                     state.isExiting && "duration-200 ease-in animate-out fade-out",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         />
@@ -36,7 +36,7 @@ export const Modal = (props: AriaModalOverlayProps) => (
                 // Animations
                 state.isEntering && "duration-300 ease-out animate-in zoom-in-95",
                 state.isExiting && "duration-200 ease-in animate-out zoom-out-95",
-                typeof props.className === "function" ? props.className(state) : props.className,
+                "function" === typeof props.className ? props.className(state) : props.className,
             )
         }
     />

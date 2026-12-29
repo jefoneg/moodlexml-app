@@ -29,7 +29,7 @@ const Root = ({ size = "lg", ...props }: RootProps) => {
 const FeaturedIcon = ({ color = "gray", theme = "modern", icon = SearchLg, size, ...props }: ComponentPropsWithRef<typeof FeaturedIconbase>) => {
     const { size: rootSize } = useContext(RootContext);
 
-    return <FeaturedIconbase {...props} {...{ color, theme, icon }} size={!size && rootSize === "lg" ? "xl" : size || "lg"} />;
+    return <FeaturedIconbase {...props} {...{ color, theme, icon }} size={!size && "lg" === rootSize ? "xl" : size || "lg"} />;
 };
 
 const Illustration = ({ type = "cloud", color = "gray", size = "lg", ...props }: ComponentPropsWithRef<typeof Illustrations>) => {
@@ -40,7 +40,7 @@ const Illustration = ({ type = "cloud", color = "gray", size = "lg", ...props }:
             role="img"
             {...props}
             {...{ type, color }}
-            size={rootSize === "sm" ? "sm" : rootSize === "md" ? "md" : size}
+            size={"sm" === rootSize ? "sm" : "md" === rootSize ? "md" : size}
             className={cx("z-10", props.className)}
         />
     );
@@ -72,9 +72,9 @@ const Header = ({ pattern = "circle", patternSize = "md", ...props }: HeaderProp
     return (
         <header
             {...props}
-            className={cx("relative mb-4", (size === "md" || size === "lg") && "mb-5", hasIllustration && size === "lg" && "mb-6!", props.className)}
+            className={cx("relative mb-4", ("md" === size || "lg" === size) && "mb-5", hasIllustration && "lg" === size && "mb-6!", props.className)}
         >
-            {pattern !== "none" && (
+            {"none" !== pattern && (
                 <BackgroundPattern size={patternSize} pattern={pattern} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             )}
             {props.children}
@@ -90,7 +90,7 @@ const Content = (props: ComponentPropsWithRef<"div">) => {
             {...props}
             className={cx(
                 "z-10 mb-6 flex w-full max-w-88 flex-col items-center justify-center gap-1",
-                (size === "md" || size === "lg") && "mb-8 gap-2",
+                ("md" === size || "lg" === size) && "mb-8 gap-2",
                 props.className,
             )}
         />
@@ -109,8 +109,8 @@ const Title = (props: ComponentPropsWithRef<"h1">) => {
             {...props}
             className={cx(
                 "text-md font-semibold text-primary",
-                size === "md" && "text-lg font-semibold",
-                size === "lg" && "text-xl font-semibold",
+                "md" === size && "text-lg font-semibold",
+                "lg" === size && "text-xl font-semibold",
                 props.className,
             )}
         />
@@ -120,7 +120,7 @@ const Title = (props: ComponentPropsWithRef<"h1">) => {
 const Description = (props: ComponentPropsWithRef<"p">) => {
     const { size } = useContext(RootContext);
 
-    return <p {...props} className={cx("text-center text-sm text-tertiary", size === "lg" && "text-md", props.className)} />;
+    return <p {...props} className={cx("text-center text-sm text-tertiary", "lg" === size && "text-md", props.className)} />;
 };
 
 interface AvatarRadiusProps extends ComponentPropsWithRef<"div"> {
@@ -221,20 +221,20 @@ const AvatarRow = ({ avatars = [], children, ...props }: AvatarRowProps) => {
         <div
             aria-hidden="true"
             {...props}
-            className={cx("-m-1 flex items-center justify-center p-1", sizeKey === "sm" ? "gap-4" : sizeKey === "md" ? "gap-5" : "gap-6", props.className)}
+            className={cx("-m-1 flex items-center justify-center p-1", "sm" === sizeKey ? "gap-4" : "md" === sizeKey ? "gap-5" : "gap-6", props.className)}
             style={{
                 maskImage: "radial-gradient(circle, black 5%, transparent 105%)",
                 WebkitMaskImage: "radial-gradient(circle, black 5%, transparent 105%)",
                 ...props.style,
             }}
         >
-            <div className={cx("flex items-center", sizeKey === "sm" ? "gap-3" : "gap-4")}>
+            <div className={cx("flex items-center", "sm" === sizeKey ? "gap-3" : "gap-4")}>
                 {leftAvatars.map((avatar, i) => renderAvatar(avatar, sizes[i], i))}
             </div>
 
             {children}
 
-            <div className={cx("flex items-center", sizeKey === "sm" ? "gap-3" : "gap-4")}>
+            <div className={cx("flex items-center", "sm" === sizeKey ? "gap-3" : "gap-4")}>
                 {rightAvatars.map((avatar, i) => renderAvatar(avatar, sizes[count - 1 - i], i + count))}
             </div>
         </div>

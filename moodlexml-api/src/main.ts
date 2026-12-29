@@ -4,7 +4,9 @@ import { AppModule } from './app.module';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // Better Auth's Nest integration preserves raw auth requests and installs the
+  // configured JSON parser for account/quiz routes (including 1 MB edited quizzes).
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
 
   const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:3000';
   app.enableCors({ origin: frontendOrigin, credentials: true });

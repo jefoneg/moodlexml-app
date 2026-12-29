@@ -165,7 +165,7 @@ export const ComboBox = ({
                         </Popover>
 
                         {otherProps.hint && (
-                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-xs")}>
+                            <HintText isInvalid={state.isInvalid} className={cx("sm" === size && "text-xs")}>
                                 {otherProps.hint}
                             </HintText>
                         )}

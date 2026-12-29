@@ -128,7 +128,7 @@ export const InputBase = ({
                 {...(inputProps as AriaInputProps)}
                 ref={ref}
                 required={isRequired}
-                type={type === "password" && isPasswordVisible ? "text" : type}
+                type={"password" === type && isPasswordVisible ? "text" : type}
                 placeholder={placeholder}
                 className={cx(
                     "m-0 w-full bg-transparent text-primary ring-0 outline-hidden placeholder:text-placeholder autofill:rounded-lg autofill:text-primary disabled:cursor-not-allowed",
@@ -139,7 +139,7 @@ export const InputBase = ({
             />
 
             {/* Tooltip and help icon */}
-            {tooltip && type !== "password" && (
+            {tooltip && "password" !== type && (
                 <Tooltip title={tooltip} placement="top">
                     <TooltipTrigger
                         className={cx(
@@ -155,7 +155,7 @@ export const InputBase = ({
             )}
 
             {/* Invalid icon */}
-            {type !== "password" && (
+            {"password" !== type && (
                 <InfoCircle
                     className={cx(
                         "pointer-events-none absolute hidden size-4 stroke-[2.25px] text-fg-error-secondary group-invalid/input:block",
@@ -167,7 +167,7 @@ export const InputBase = ({
             )}
 
             {/* Password visibility toggle */}
-            {type === "password" && (
+            {"password" === type && (
                 <AriaButton
                     aria-label="Toggle password visibility"
                     onClick={() => setIsPasswordVisible(!isPasswordVisible)}
@@ -192,7 +192,7 @@ export const InputBase = ({
                         aria-hidden="true"
                         className="pointer-events-none rounded px-1 py-px text-xs font-medium text-quaternary ring-1 ring-secondary select-none ring-inset"
                     >
-                        {typeof shortcut === "string" ? shortcut : "⌘K"}
+                        {"string" === typeof shortcut ? shortcut : "⌘K"}
                     </span>
                 </div>
             )}
@@ -216,7 +216,7 @@ export const TextField = ({ className, size = "md", inputClassName, wrapperClass
                 data-input-wrapper
                 data-input-size={size}
                 className={(state) =>
-                    cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", typeof className === "function" ? className(state) : className)
+                    cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", "function" === typeof className ? className(state) : className)
                 }
             />
         </TextFieldContext.Provider>

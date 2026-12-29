@@ -128,7 +128,7 @@ export const InputGroup = ({ size = "md", prefix, leadingAddon, trailingAddon, l
 
                         {prefix && (
                             <span className={cx("my-auto grow group-disabled:opacity-50", paddings[size].leadingText)}>
-                                <p className={cx("text-md text-tertiary", size === "sm" && "text-sm")}>{prefix}</p>
+                                <p className={cx("text-md text-tertiary", "sm" === size && "text-sm")}>{prefix}</p>
                             </span>
                         )}
 
@@ -142,7 +142,7 @@ export const InputGroup = ({ size = "md", prefix, leadingAddon, trailingAddon, l
                     </div>
 
                     {hint && (
-                        <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                        <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                             {hint}
                         </HintText>
                     )}

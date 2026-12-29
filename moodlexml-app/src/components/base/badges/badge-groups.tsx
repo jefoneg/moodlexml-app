@@ -31,25 +31,25 @@ const getSizeClasses = (
     leading: {
         md: {
             root: cx("py-1 pr-2 pl-1 text-xs font-medium", !text && !icon && "pr-1"),
-            addon: cx("px-2 py-0.5", theme === "modern" && "gap-1 px-1.5", text && "mr-2"),
+            addon: cx("px-2 py-0.5", "modern" === theme && "gap-1 px-1.5", text && "mr-2"),
             icon: "ml-1 size-4",
         },
         lg: {
             root: cx("py-1 pr-2 pl-1 text-sm font-medium", !text && !icon && "pr-1"),
-            addon: cx("px-2.5 py-0.5", theme === "modern" && "gap-1.5 px-2", text && "mr-2"),
+            addon: cx("px-2.5 py-0.5", "modern" === theme && "gap-1.5 px-2", text && "mr-2"),
             icon: "ml-1 size-4",
         },
     },
     trailing: {
         md: {
-            root: cx("py-1 pr-1 pl-3 text-xs font-medium", theme === "modern" && "pl-2.5"),
-            addon: cx("py-0.5 pr-1.5 pl-2", theme === "modern" && "pr-1.5 pl-2", text && "ml-2"),
+            root: cx("py-1 pr-1 pl-3 text-xs font-medium", "modern" === theme && "pl-2.5"),
+            addon: cx("py-0.5 pr-1.5 pl-2", "modern" === theme && "pr-1.5 pl-2", text && "ml-2"),
             icon: "ml-0.5 size-3 stroke-[3px]",
             dot: "mr-1.5",
         },
         lg: {
             root: "py-1 pr-1 pl-3 text-sm font-medium",
-            addon: cx("py-0.5 pr-2 pl-2.5", theme === "modern" && "pr-1.5 pl-2", text && "ml-2"),
+            addon: cx("py-0.5 pr-2 pl-2.5", "modern" === theme && "pr-1.5 pl-2", text && "ml-2"),
             icon: "ml-1 size-3 stroke-[3px]",
             dot: "mr-2",
         },
@@ -141,10 +141,10 @@ export const BadgeGroup = ({
     const dotClasses = cx("inline-block size-2 shrink-0 rounded-full", sizes.dot, colors.dot);
     const iconClasses = cx(baseClasses[theme].icon, sizes.icon, colors.icon);
 
-    if (align === "trailing") {
+    if ("trailing" === align) {
         return (
             <div className={rootClasses}>
-                {theme === "modern" && <span className={dotClasses} />}
+                {"modern" === theme && <span className={dotClasses} />}
 
                 {children}
 
@@ -162,7 +162,7 @@ export const BadgeGroup = ({
     return (
         <div className={rootClasses}>
             <span className={addonClasses}>
-                {theme === "modern" && <span className={dotClasses} />}
+                {"modern" === theme && <span className={dotClasses} />}
                 {addonText}
             </span>
 

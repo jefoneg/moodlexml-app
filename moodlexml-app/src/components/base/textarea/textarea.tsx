@@ -32,8 +32,8 @@ export const TextAreaBase = ({ className, size = "md", ...props }: TextAreaBaseP
                 cx(
                     "w-full scroll-py-3 rounded-lg bg-primary text-primary shadow-xs ring-1 ring-primary transition duration-100 ease-linear ring-inset placeholder:text-placeholder autofill:rounded-lg autofill:text-primary focus:outline-hidden",
 
-                    size === "sm" && "p-3 text-sm",
-                    size === "md" && "px-3.5 py-3 text-md",
+                    "sm" === size && "p-3 text-sm",
+                    "md" === size && "px-3.5 py-3 text-md",
 
                     // Resize handle
                     "[&::-webkit-resizer]:bg-(image:--resize-handle-bg) [&::-webkit-resizer]:bg-contain dark:[&::-webkit-resizer]:bg-(image:--resize-handle-bg-dark)",
@@ -43,7 +43,7 @@ export const TextAreaBase = ({ className, size = "md", ...props }: TextAreaBaseP
                     state.isInvalid && "ring-error_subtle",
                     state.isInvalid && state.isFocused && "ring-2 ring-error",
 
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         />
@@ -95,7 +95,7 @@ export const TextArea = ({
         <AriaTextField
             {...props}
             className={(state) =>
-                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", typeof className === "function" ? className(state) : className)
+                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", "function" === typeof className ? className(state) : className)
             }
         >
             {({ isInvalid, isRequired }) => (

@@ -1,160 +1,277 @@
-# Moodle XML Generator API
+﻿# Moodle XML Generator API
 
-The backend API for the AI Moodle XML Generator. It provides account and session
-authentication and AI-powered quiz generation for the frontend using NestJS,
-Better Auth, PostgreSQL, and the Gemini API.
+NestJS, Better Auth, Prisma/PostgreSQL and Gemini provide authenticated quiz
+conversion. Gemini returns question data; the API validates it and builds XML
+using `fast-xml-parser`. Review and export share one contract.
 
-## Features
+## Setup
 
-- Email and password sign-up, sign-in, sign-out, and session lookup.
-- Google OAuth sign-in, restricted to Google accounts with Gmail addresses.
-- Session and authentication cookies forwarded to the client.
-- PostgreSQL persistence through Prisma.
-- Better Auth's built-in routes mounted at `/api/auth`.
-- Authenticated Gemini-powered quiz generation with Moodle XML and preview data.
+Use Node.js compatible with the installed NestJS 12 and Prisma 7 dependencies.
+Install with `npm ci`, copy `.env.example` to `.env`, and configure PostgreSQL,
+Better Auth, Google OAuth, Gemini and (for production) SMTP.
 
-On sign-up, email verification is enabled, but email delivery is not configured.
-Verification and password-reset links are logged only in non-production mode.
-Email verification is not currently required for email/password sign-in.
-Configure an email provider and decide whether to require verification before
-deploying.
-
-## Tech Stack
-
-- **NestJS 12** — API framework.
-- **Better Auth** — authentication and session management.
-- **Prisma 7** — database access and migrations.
-- **PostgreSQL** — user, account, session, and verification storage.
-
-## Getting Started
-
-### 1. Install dependencies
-
-Run this command from the backend project directory:
-
-```bash
-npm install
-```
-
-### 2. Configure environment variables
-
-Copy `.env.example` to `.env` and set the values:
-
-```env
-DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/moodlexml?schema=public
-BETTER_AUTH_URL=http://localhost:3001
-BETTER_AUTH_SECRET=replace_with_a_long_random_secret
-FRONTEND_ORIGIN=http://localhost:3000
-GOOGLE_CLIENT_ID=your_google_oauth_client_id
-GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
-PORT=3001
-```
-
-`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `FRONTEND_ORIGIN`, and
-the Google OAuth credentials are used by the application. `GEMINI_API_KEY` and
-`GEMINI_MODEL` configure quiz generation. `FRONTEND_ORIGIN` configures CORS and
-Better Auth's trusted origin. Keep secrets private and do not commit `.env`.
-
-Create the PostgreSQL database, then apply its migrations and generate the
-Prisma client:
-
-```bash
+```sh
 npx prisma migrate deploy --config prisma7.config.ts
 npx prisma generate --config prisma7.config.ts
-```
-
-### 3. Start the API
-
-```bash
-# development with watch mode
 npm run start:dev
-
-# production build and start
-npm run build
-npm run start:prod
 ```
 
-By default, the API listens on `http://localhost:3001`. Set `PORT` to change the
-port. The root endpoint is `GET /api/v1` and returns a simple hello message.
+The new migration `20261230000000_generation_usage` adds only the usage table,
+index and cascading user relation. It does not rewrite users or existing
+migrations. Back up the database before deploying. Existing installations should
+already have the earlier authentication migrations applied; those historical
+migrations include a destructive legacy Post-table removal and must not be
+replayed against an unbaselined database with user data.
 
-## Authentication API
+The API defaults to port 3001; set `PORT`, `BETTER_AUTH_URL`,
+`BETTER_AUTH_SECRET` and `FRONTEND_ORIGIN` for your deployment. Use HTTPS and a
+strong private auth secret. Frontend and API should use compatible cookie domains
+and trusted origins. Authentication settings used at runtime are in
+`src/auth/auth.module.ts`; the older `auth.config.ts` export is not wired into the
+running Nest app.
 
-The account endpoints use the `/api/v1/account` prefix:
+## Generation, review and export
 
-| Method | Path | Purpose | Request body |
-| --- | --- | --- | --- |
-| `POST` | `/api/v1/account/signup` | Create an email/password account | `{ "email": "person@example.com", "name": "Person", "password": "..." }` |
-| `POST` | `/api/v1/account/signin` | Sign in with email/password | `{ "email": "person@example.com", "password": "..." }` |
-| `POST` | `/api/v1/account/signout` | Sign out the current session | None |
-| `GET` | `/api/v1/account/session` | Get the current session | None |
-| `POST` | `/api/v1/account/forgot-password/request` | Request a password-reset link | `{ "email": "person@example.com", "redirectTo": "http://localhost:3000/reset-password" }` |
-| `POST` | `/api/v1/account/forgot-password/reset` | Reset the password using the reset token | `{ "token": "...", "newPassword": "..." }` |
+All quiz routes require the existing Better Auth session cookie. Client-supplied
+user IDs and limits are never accepted.
 
-The direct Better Auth routes are also available under `/api/auth`, including
-`POST /api/auth/request-password-reset` and `POST /api/auth/reset-password`.
-When requesting a reset, `redirectTo` must be an origin allowed in
-`trustedOrigins`. Better Auth sends the reset token to the configured
-`sendResetPassword` callback. Replace the development `console.info` callback
-with an email provider before deploying.
+| Method and path                | Request                                                     | Response                                                |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------- |
+| `POST /api/v2/prompt/generate` | `{ "prompt": { "questions": "...", "answerKeys": "..." } }` | Validated quiz object below (HTTP 201)                  |
+| `POST /api/v2/prompt/export`   | Entire edited quiz object below                             | UTF-8 `application/xml` attachment (HTTP 200)           |
+| `POST /api/v1/prompt/generate` | Same prompt as before                                       | Compatibility JSON text with `xml` and legacy `preview` |
 
-Sign-out and session requests use the session cookie returned by authentication.
-The API also exposes Better Auth's built-in endpoints under `/api/auth`, including
-the configured Google OAuth flow. See the [Better Auth API
-documentation](https://www.better-auth.com/docs) for provider-flow details.
+Questions must contain non-whitespace text. Both input strings are limited to
+30,000 characters. Generation requests JSON constrained by a response schema,
+then independently validates structure, supported types and grading rules.
+Incomplete, blocked, malformed, oversized or unsupported output fails explicitly;
+it is never silently repaired into XML. The entire response is rejected if any
+question is invalid. AI may still misread or omit source content: validation
+checks structure, not educational correctness or source completeness.
 
-The API allows credentialed CORS requests from the configured
-`FRONTEND_ORIGIN`, which defaults to `http://localhost:3000` for local use.
-Set it to the deployed frontend origin in production.
-
-## Quiz Generation API
-
-`POST /api/v1/prompt/generate` sends questions and answer keys to the configured
-Gemini model. It requires a signed-in session. Both `questions` and
-`answerKeys` must be strings of at most 30,000 characters. The request body
-nests them under `prompt`:
+Example v2 response and export body (all fields are required):
 
 ```json
 {
-  "prompt": {
-    "questions": "1. What is 2 + 2?\n2. Explain photosynthesis.",
-    "answerKeys": "1. 4"
-  }
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "title": "Cell biology",
+      "text": "What is the basic unit of life?",
+      "category": "Pilot/Biology",
+      "tags": ["Cells"],
+      "defaultGrade": 1,
+      "generalFeedback": "Review the cell theory.",
+      "answers": [
+        { "text": "Cell", "fraction": 100, "feedback": "Correct." },
+        {
+          "text": "Organ",
+          "fraction": 0,
+          "feedback": "An organ contains many cells."
+        }
+      ],
+      "single": true,
+      "caseSensitive": false,
+      "expectedAnswer": "",
+      "answerSource": "unknown"
+    }
+  ]
 }
 ```
 
-Provide clearly separated or numbered questions and answer keys when possible.
-The model is instructed to produce a JSON object containing Moodle XML and
-matching preview data. The endpoint returns the model's response text; review
-the generated content before importing it into Moodle.
+The canonical pure TypeScript contract is `src/gemini/quiz-contract.ts`. The
+frontend imports this same module, so both project directories must be present
+when building the frontend. There are at most 100 questions, 20 answers per
+question, 10 distinct tags, and 1,000,000 bytes of UTF-8 quiz JSON. Limits on text
+fields and XML-invalid characters are enforced at both boundaries. HTTP JSON
+bodies have a 1 MiB parser limit; reverse proxies must allow at least that much.
 
-Global request validation transforms DTOs, rejects unexpected fields, and
-enforces the input length limits. This endpoint does not currently enforce
-per-user generation quotas or rate limits.
+Export receives current edits, validates them again, and builds XML without any
+AI call or generation charge. Export is stateless; this task does not save quiz
+drafts or question banks. Any authenticated instructor can export valid data.
+Generation and export responses use `Cache-Control: no-store`.
 
-The prompt asks Gemini to infer missing multiple-choice and true/false answers
-and generate acceptable answers for short-answer questions. For essay
-questions without an expected answer, it avoids inventing an overly restrictive
-grading answer. These are model-generated results and may need verification.
+### Compatibility and migration
 
-## Tests
+Existing v1 consumers can continue parsing the returned JSON text's `xml` and
+`preview` fields. XML is now generated locally from validated data, and malformed
+responses now produce clear HTTP errors. The legacy preview remains read-only
+and cannot represent every grading detail. Migrate clients to v2 generation,
+edit the returned quiz, and send the complete edited object to v2 export.
+Keep `/api` as the frontend base URL; the API helper selects `/v2` for quiz
+operations while retaining `/v1` for account routes. No v1 removal is scheduled.
 
-```bash
-# unit tests
-npm test
+### Supported questions
 
-# end-to-end tests
-npm run test:e2e
+| Contract type     | Moodle type   | Rules                                                                                                                                                                                                 |
+| ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple-choice` | `multichoice` | At least two distinct choices. Single response: exactly one 100%, others 0%. Multiple response: positive fractions total 100% (rounding tolerance 0.001), with negative credit for incorrect choices. |
+| `true/false`      | `truefalse`   | Exactly `true` and `false`, one 100% and the other 0%.                                                                                                                                                |
+| `short-answer`    | `shortanswer` | Explicit accepted answers, positive fractions and at least one 100% answer; optional case sensitivity. Wildcards (`*`) are rejected.                                                                  |
+| `essay`           | `essay`       | Manually graded, no automatic answers; optional private grading guidance in `expectedAnswer`.                                                                                                         |
 
-# coverage
-npm run test:cov
+Default grades must be greater than 0 and at most 100. Grade fractions use
+Moodle's standard percentage values listed in the shared contract; arbitrary
+percentages are rejected. Non-applicable fields must be neutral (`single=true`
+outside multiple choice, `caseSensitive=false` outside short answer, empty
+`expectedAnswer` outside essay).
+
+All content is literal plain text, including angle brackets, code, Unicode and
+entity-like text. XML text and attributes are escaped by the XML builder; HTML,
+images, attachments, embedded media, numerical tolerance, matching and cloze are
+not supported. Do not paste rich text expecting its formatting to survive.
+Category paths are relative to `$course$/`; enable **Get category from file** in
+Moodle import settings. An explicit category node precedes each question so
+removal/reordering cannot accidentally inherit another category.
+See the [Moodle XML reference](https://docs.moodle.org/en/Moodle_XML_format).
+Import compatibility still needs verification against the pilot's Moodle version.
+
+`answerSource=ai-suggested` is a model-reported suggestion, not proven provenance.
+`unknown` means origin could not be verified. No answer is asserted to be
+instructor-supplied. Instructors must verify every question, answer, fraction,
+feedback and question count against the source before use.
+
+### Errors
+
+- 400 `INVALID_QUIZ`: fix the export fields listed in `issues` (`path`, `message`).
+- 401: sign in again.
+- 429 `GENERATION_QUOTA_REACHED` or `GENERATION_RATE_LIMITED`: the JSON includes
+  an actionable message and `retryAfterSeconds`.
+- 502 `INVALID_MODEL_OUTPUT`: check numbering, types and answer keys; try a smaller
+  input. Field paths are included when structured validation can identify them.
+- 503 `GENERATION_PROVIDER_FAILED`: the provider failed or timed out; the attempt
+  counts. Provider error bodies, credentials and assessment content are not echoed.
+
+## Usage limits and counting policy
+
+| Environment variable             | Pilot default      | Meaning                                                |
+| -------------------------------- | ------------------ | ------------------------------------------------------ |
+| `GENERATION_DAILY_LIMIT`         | `20`               | Accepted attempts per user per UTC calendar day        |
+| `GENERATION_RATE_LIMIT`          | `3`                | Accepted attempts per rolling window                   |
+| `GENERATION_RATE_WINDOW_SECONDS` | `60`               | Rolling window in seconds                              |
+| `GENERATION_TIMEOUT_MS`          | `60000`            | Provider timeout; maximum 120000                       |
+| `GEMINI_MODEL`                   | `gemini-2.5-flash` | Model identifier; verify availability for your account |
+
+Limits must be positive bounded integers; invalid settings fail startup.
+Every admitted generation reserves usage **before** calling Gemini. Success,
+provider/network errors, timeouts, invalid output and partial output all count.
+Requests failing input validation, authentication or admission do not count.
+No automatic provider retries are enabled. A process crash leaves `STARTED`
+reserved and counted, including if it happened before the provider was called.
+If terminal outcome storage fails, a static error with the usage ID is logged;
+the reservation remains counted. There are no automatic refunds or payments.
+
+Admission locks the existing user row inside a short READ COMMITTED PostgreSQL transaction,
+reads database time after acquiring the lock, counts today's and the rolling
+window's attempts, and creates the reservation. The provider call occurs after
+the transaction commits. This works across instances sharing the same primary
+PostgreSQL database; **do not read admission counts from replicas**. Database
+failure fails closed. Lock waits may fail under extreme contention. This is a
+cost/admission control, not an edge DDoS defense; configure ingress protections
+and use a consistent server configuration on every instance.
+
+Usage records store user ID, request timestamp, completion timestamp, model,
+outcome (`STARTED`, `SUCCEEDED`, `FAILED`) and a fixed error code. They contain no
+question text, answer key, raw response, IP address or auth token. Retention is
+operator-managed: retain at least the current UTC day and full rolling window
+before pruning older usage. For a pilot, a 30-day operational retention window
+is reasonable; schedule a restricted maintenance job and align it with your
+institution's policy. No cleanup job is installed by this change.
+
+## Authentication and email setup
+
+The existing endpoints remain available:
+
+| Method | Path under `/api/v1/account` | Request                                                                       |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------- |
+| POST   | `/signup`                    | `{ "email": "...", "name": "...", "password": "..." }`                        |
+| POST   | `/signin`                    | `{ "email": "...", "password": "..." }`                                       |
+| POST   | `/signout`                   | Session cookie                                                                |
+| GET    | `/session`                   | Session cookie                                                                |
+| POST   | `/forgot-password/request`   | `{ "email": "...", "redirectTo": "https://frontend.example/reset-password" }` |
+| POST   | `/forgot-password/reset`     | `{ "token": "...", "newPassword": "..." }`                                    |
+
+Better Auth's direct routes remain mounted at `/api/auth`. Google OAuth retains
+its existing Gmail-only registration restriction. University Google Workspace
+addresses are currently rejected; use email/password for those instructors.
+Passwords are 8–128 characters. Reset links expire after one hour. The frontend
+now supplies `/forgot-password` and `/reset-password` forms, including invalid
+link handling. Reset tokens are removed from the address bar after capture; a
+reload requires reopening the email link.
+
+Verification is requested at sign-up; password-reset and verification callbacks
+now use the first-party `@nestjs/mail` SMTP transport. This library does not
+require a paid service. Use existing institutional SMTP infrastructure or an
+SMTP provider of your choice; any external provider may impose its own costs.
+No provider account has been created or selected.
+
+Production refuses startup without `SMTP_HOST` and `MAIL_FROM`. Set `SMTP_PORT`
+(587 for STARTTLS, 465 for implicit TLS), and both `SMTP_USER`/`SMTP_PASSWORD` if
+authentication is required. Production requires TLS and certificate validation.
+Use a sender permitted by your SMTP service. Configure SPF/DKIM/DMARC with your
+mail administrator, allow outbound SMTP, and verify real mailbox delivery of
+both flows. SMTP acceptance is not proof of inbox delivery. Delivery has a
+20-second overall timeout, sanitized failures, and no automatic retries/outbox.
+Users may request a new link after a temporary failure.
+
+Without SMTP configuration in development, callbacks log only a static notice
+and **do not deliver email or log links/tokens**. To test locally, run a local
+SMTP catcher (for example Mailpit) and set `SMTP_HOST=localhost`, `SMTP_PORT=1025`,
+`MAIL_FROM=no-reply@example.test`, leaving credentials empty. Read messages in
+that local catcher's UI; do not expose it publicly.
+
+Email verification is intentionally still not required for email/password
+sign-in, preserving existing accounts. Before expanding beyond an invited pilot,
+plan verification enforcement and a resend/verification onboarding flow for
+existing users. Configure deployed trusted origins, OAuth redirect URLs, and
+HTTPS cookies and manually test sign-up, verification, reset (including expired
+and reused links), sign-in, sign-out and session expiry. **Email delivery has not
+been verified by these code changes.**
+
+## Data handling
+
+Generation sends the pasted questions and answer key to Google's Gemini API,
+including any personal or confidential data in those fields. Do not submit
+student records or sensitive assessments without institutional permission and
+review of the provider's data-processing terms. Account identity and email are
+not added to the Gemini prompt. Export sends edited questions to this backend
+only and does not call Gemini.
+
+PostgreSQL stores the existing account/session/verification data plus minimal
+usage metadata. Quiz content is not persisted in a question bank, usage table or
+application logs. Drafts live in browser memory and disappear on reload. Ensure
+reverse proxies, APM/error reporters and hosting logs do not capture request or
+response bodies, auth headers, reset-token URLs or assessment content. Google
+and email providers have their own data handling policies.
+
+## Verification
+
+```sh
+npm test -- --runInBand
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run test:e2e -- --runInBand
 ```
 
-## Data Handling
+Unit tests cover structured validation, malformed responses, XML escaping and
+all supported types, edited exports, usage admission/counting and email delivery
+configuration. HTTP tests exercise versioning, the real auth guard with controlled
+session lookup, nested DTO validation, and edited XML attachments.
 
-Account, session, and verification records are stored in the configured
-PostgreSQL database. Authentication requests are handled by Better Auth.
-Questions and answer keys submitted to the generation endpoint are sent to
-Google's Gemini API for processing; do not submit sensitive information. Review
-generated assessment content before importing it into Moodle.
+Real PostgreSQL concurrency tests run only when `TEST_DATABASE_URL` is explicitly
+set to a **disposable PostgreSQL test database**; they never fall back to
+`DATABASE_URL`. The role must be able to create/drop schemas. Tests create a
+unique `moodlexml_test_*` schema, apply the existing and new migrations only
+there, exercise independent clients and clean up that schema. On PowerShell:
+
+```powershell
+$env:TEST_DATABASE_URL = 'postgresql://USER:PASSWORD@localhost:5432/moodlexml_test'
+npm run test:e2e -- --runInBand
+```
+
+Those tests cover concurrent daily/rate admission across clients, per-user
+isolation, expired windows, UTC day reset, failed requests and abandoned
+reservations. Without this variable they are explicitly skipped. Never point
+this test variable at production. See [PILOT.md](../PILOT.md) for release checks.

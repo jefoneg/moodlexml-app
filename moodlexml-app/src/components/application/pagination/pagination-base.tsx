@@ -107,7 +107,7 @@ const PaginationRoot = ({ total, siblingCount = 1, page, onPageChange, children,
                 items.push({
                     type: "page",
                     value: 1,
-                    isCurrent: page === 1,
+                    isCurrent: 1 === page,
                 });
                 items.push({ type: "ellipsis", key: total - rightItemCount });
                 rightRange.forEach((pageNum) =>
@@ -124,7 +124,7 @@ const PaginationRoot = ({ total, siblingCount = 1, page, onPageChange, children,
                 items.push({
                     type: "page",
                     value: 1,
-                    isCurrent: page === 1,
+                    isCurrent: 1 === page,
                 });
                 // Insert left ellipsis after the first page
                 items.push({ type: "ellipsis", key: leftSiblingIndex - 1 });
@@ -179,9 +179,9 @@ const PaginationRoot = ({ total, siblingCount = 1, page, onPageChange, children,
 
 /**
  * Creates an array of numbers from start to end.
- * @param start - The start number.
- * @param end - The end number.
- * @returns An array of numbers from start to end.
+ * @param {number} start The first number.
+ * @param {number} end The last number.
+ * @returns {number[]} An array of numbers from start to end.
  */
 const range = (start: number, end: number): number[] => {
     const length = end - start + 1;
@@ -217,21 +217,21 @@ const Trigger: FC<TriggerProps> = ({ children, style, className, asChild = false
 
     const { currentPage, total, onPageChange } = context;
 
-    const isDisabled = direction === "prev" ? currentPage <= 1 : currentPage >= total;
+    const isDisabled = "prev" === direction ? currentPage <= 1 : currentPage >= total;
 
     const handleClick = () => {
         if (isDisabled) return;
 
-        const newPage = direction === "prev" ? currentPage - 1 : currentPage + 1;
+        const newPage = "prev" === direction ? currentPage - 1 : currentPage + 1;
         onPageChange?.(newPage);
     };
 
-    const computedClassName = typeof className === "function" ? className({ isDisabled }) : className;
+    const computedClassName = "function" === typeof className ? className({ isDisabled }) : className;
 
-    const defaultAriaLabel = direction === "prev" ? "Previous Page" : "Next Page";
+    const defaultAriaLabel = "prev" === direction ? "Previous Page" : "Next Page";
 
     // If the children is a render prop, we need to pass the isDisabled and onClick to the render prop.
-    if (typeof children === "function") {
+    if ("function" === typeof children) {
         return <>{children({ isDisabled, onClick: handleClick })}</>;
     }
 
@@ -297,10 +297,10 @@ const PaginationItem = ({ value, isCurrent, children, style, className, ariaLabe
         onPageChange?.(value);
     };
 
-    const computedClassName = typeof className === "function" ? className({ isSelected }) : className;
+    const computedClassName = "function" === typeof className ? className({ isSelected }) : className;
 
     // If the children is a render prop, we need to pass the necessary props to the render prop.
-    if (typeof children === "function") {
+    if ("function" === typeof children) {
         return (
             <>
                 {children({
@@ -346,7 +346,7 @@ interface PaginationEllipsisProps {
 }
 
 const PaginationEllipsis: FC<PaginationEllipsisProps> = ({ children, style, className }) => {
-    const computedClassName = typeof className === "function" ? className() : className;
+    const computedClassName = "function" === typeof className ? className() : className;
 
     return (
         <span style={style} className={computedClassName} aria-hidden="true">

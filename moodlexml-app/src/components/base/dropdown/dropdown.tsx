@@ -44,7 +44,7 @@ interface DropdownItemProps extends AriaMenuItemProps {
 const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled, selectionIndicator = "checkmark", ...props }: DropdownItemProps) => {
     const SelectionIndicator = useCallback(
         (state: MenuItemRenderProps & { className?: string }) => {
-            if (selectionIndicator === "checkmark") {
+            if ("checkmark" === selectionIndicator) {
                 return (
                     <Check
                         aria-hidden="true"
@@ -52,7 +52,7 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
                     />
                 );
             }
-            if (selectionIndicator === "checkbox") {
+            if ("checkbox" === selectionIndicator) {
                 return (
                     <CheckboxBase
                         isSelected={state.isSelected && !state.hasSubmenu}
@@ -62,10 +62,10 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
                     />
                 );
             }
-            if (selectionIndicator === "radio") {
+            if ("radio" === selectionIndicator) {
                 return <RadioButtonBase isSelected={state.isSelected} className={cx("shrink-0", state.className)} />;
             }
-            if (selectionIndicator === "toggle") {
+            if ("toggle" === selectionIndicator) {
                 return <ToggleBase slim size="sm" isSelected={state.isSelected} className={cx("shrink-0", state.className)} />;
             }
             return null;
@@ -84,7 +84,7 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
                 cx(
                     "group block cursor-pointer px-1.5 py-px outline-hidden",
                     state.isDisabled && "cursor-not-allowed opacity-50",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         >
@@ -98,7 +98,7 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
                         state.hasSubmenu && "pr-1.5",
                     )}
                 >
-                    {state.selectionMode !== "none" && !avatarUrl && !Icon && <SelectionIndicator {...state} className="mr-2" />}
+                    {"none" !== state.selectionMode && !avatarUrl && !Icon && <SelectionIndicator {...state} className="mr-2" />}
 
                     {avatarUrl && (
                         <div className="mr-2 flex size-4 items-center justify-center">
@@ -109,12 +109,12 @@ const DropdownItem = ({ label, children, addon, icon: Icon, avatarUrl, unstyled,
                     {Icon && <Icon aria-hidden="true" className="mr-2 size-4 shrink-0 stroke-[2.25px] text-fg-quaternary" />}
 
                     <span className={cx("grow truncate text-sm font-semibold text-secondary", state.isFocused && "text-secondary_hover")}>
-                        {label || (typeof children === "function" ? children(state) : children)}
+                        {label || ("function" === typeof children ? children(state) : children)}
                     </span>
 
                     {addon && <span className="ml-1 shrink-0 pr-1 text-xs font-medium text-quaternary">{addon}</span>}
 
-                    {state.selectionMode !== "none" && (avatarUrl || Icon) && <SelectionIndicator {...state} className="ml-1" />}
+                    {"none" !== state.selectionMode && (avatarUrl || Icon) && <SelectionIndicator {...state} className="ml-1" />}
 
                     {state.hasSubmenu && <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 stroke-[2.25px] text-fg-quaternary" />}
                 </div>
@@ -130,7 +130,7 @@ const DropdownMenu = <T extends object>(props: DropdownMenuProps<T>) => {
         <AriaMenu
             {...props}
             className={(state) =>
-                cx("h-min overflow-y-auto py-1 outline-hidden select-none", typeof props.className === "function" ? props.className(state) : props.className)
+                cx("h-min overflow-y-auto py-1 outline-hidden select-none", "function" === typeof props.className ? props.className(state) : props.className)
             }
         />
     );
@@ -150,7 +150,7 @@ const DropdownPopover = (props: DropdownPopoverProps) => {
                         "duration-150 ease-out animate-in fade-in placement-right:slide-in-from-left-0.5 placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
                     state.isExiting &&
                         "duration-100 ease-in animate-out fade-out placement-right:slide-out-to-left-0.5 placement-top:slide-out-to-bottom-0.5 placement-bottom:slide-out-to-top-0.5",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         >
@@ -173,7 +173,7 @@ const DropdownDotsButton = (props: AriaButtonProps & RefAttributes<HTMLButtonEle
                     "cursor-pointer rounded-md text-fg-quaternary outline-focus-ring transition duration-100 ease-linear",
                     (state.isPressed || state.isHovered) && "text-fg-quaternary_hover",
                     (state.isPressed || state.isFocusVisible) && "outline-2 outline-offset-2",
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         >

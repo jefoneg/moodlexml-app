@@ -65,7 +65,7 @@ export const ButtonUtility: {
 
             // Icon styles
             "*:data-icon:pointer-events-none *:data-icon:shrink-0 *:data-icon:text-current *:data-icon:transition-inherit-all",
-            size === "xs" ? "*:data-icon:size-4" : "*:data-icon:size-5",
+            "xs" === size ? "*:data-icon:size-4" : "*:data-icon:size-5",
 
             className,
         ),
@@ -95,7 +95,7 @@ export const ButtonUtility: {
 
     if (tooltip) {
         return (
-            <Tooltip title={tooltip} placement={tooltipPlacement} isDisabled={isDisabled} offset={size === "xs" ? 4 : 6}>
+            <Tooltip title={tooltip} placement={tooltipPlacement} isDisabled={isDisabled} offset={"xs" === size ? 4 : 6}>
                 {content}
             </Tooltip>
         );

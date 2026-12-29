@@ -62,7 +62,7 @@ interface TagGroupProps extends AriaTagGroupProps, RefAttributes<HTMLDivElement>
 export const TagGroup = ({ label, selectionMode = "none", size = "sm", children, ...otherProps }: TagGroupProps) => {
     return (
         <TagGroupContext.Provider value={{ selectionMode, size }}>
-            <AriaTagGroup aria-label={label} selectionMode={selectionMode} disallowEmptySelection={selectionMode === "single"} {...otherProps}>
+            <AriaTagGroup aria-label={label} selectionMode={selectionMode} disallowEmptySelection={"single" === selectionMode} {...otherProps}>
                 {children}
             </AriaTagGroup>
         </TagGroupContext.Provider>
@@ -136,7 +136,7 @@ export const Tag = ({
         <AriaTag
             id={id}
             isDisabled={isDisabled}
-            textValue={typeof children === "string" ? children : undefined}
+            textValue={"string" === typeof children ? children : undefined}
             className={(state) =>
                 cx(
                     "flex cursor-default items-center gap-0.75 rounded-md bg-primary text-secondary ring-1 ring-primary outline-focus-ring transition duration-50 ease-linear ring-inset focus-visible:outline-2 focus-visible:outline-offset-2",
@@ -149,26 +149,26 @@ export const Tag = ({
                     // With dot
                     dot && styles[context.size].root.withDot,
                     // With count
-                    typeof count === "number" && styles[context.size].root.withCount,
+                    "number" === typeof count && styles[context.size].root.withCount,
                     // With checkbox
-                    context.selectionMode !== "none" && styles[context.size].root.withCheckbox,
+                    "none" !== context.selectionMode && styles[context.size].root.withCheckbox,
                     // Disabled
                     isDisabled && "cursor-not-allowed",
 
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >
             {({ isSelected, isDisabled, allowsRemoving }) => (
                 <>
                     <div className={cx("flex items-center gap-1", styles[context.size].content)}>
-                        {context.selectionMode !== "none" && <TagCheckbox size={context.size} isSelected={isSelected} isDisabled={isDisabled} />}
+                        {"none" !== context.selectionMode && <TagCheckbox size={context.size} isSelected={isSelected} isDisabled={isDisabled} />}
 
                         {leadingContent}
 
                         {children}
 
-                        {typeof count === "number" && (
+                        {"number" === typeof count && (
                             <span className={cx("flex items-center justify-center rounded-[3px] bg-tertiary text-center", styles[context.size].count)}>
                                 {count}
                             </span>

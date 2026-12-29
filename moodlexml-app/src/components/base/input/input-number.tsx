@@ -95,7 +95,7 @@ export const InputNumberBase = ({
                 )
             }
         >
-            {orientation === "horizontal" && (
+            {"horizontal" === orientation && (
                 <Button size={size} iconLeading={Minus} slot="decrement" color="tertiary" className="static h-full rounded-r-none" />
             )}
 
@@ -106,30 +106,30 @@ export const InputNumberBase = ({
                 placeholder={placeholder}
                 className={cx(
                     "m-0 w-full bg-transparent text-primary ring-0 outline-hidden placeholder:text-placeholder autofill:rounded-lg autofill:text-primary disabled:cursor-not-allowed",
-                    orientation === "horizontal" && "text-center",
+                    "horizontal" === orientation && "text-center",
                     styles[inputSize],
                     context?.inputClassName,
                     inputClassName,
                 )}
             />
 
-            {orientation === "horizontal" && (
+            {"horizontal" === orientation && (
                 <Button size={size} iconLeading={Plus} slot="increment" color="tertiary" className="static h-full rounded-l-none" />
             )}
 
-            {orientation === "vertical" && (
-                <div className={cx("flex w-7 shrink-0 flex-col border-l border-primary", size === "lg" && "w-7.5")}>
+            {"vertical" === orientation && (
+                <div className={cx("flex w-7 shrink-0 flex-col border-l border-primary", "lg" === size && "w-7.5")}>
                     <AriaButton
                         slot="increment"
                         className="flex flex-1 cursor-pointer items-center justify-center text-fg-quaternary outline-brand transition duration-100 ease-linear hover:bg-primary_hover hover:text-fg-quaternary_hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <ChevronUp className={cx("size-3 stroke-3", size === "lg" && "size-3.5 stroke-[2.57px]")} />
+                        <ChevronUp className={cx("size-3 stroke-3", "lg" === size && "size-3.5 stroke-[2.57px]")} />
                     </AriaButton>
                     <AriaButton
                         slot="decrement"
                         className="flex flex-1 cursor-pointer items-center justify-center border-t border-primary text-fg-quaternary outline-brand transition duration-100 ease-linear hover:bg-primary_hover hover:text-fg-quaternary_hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <ChevronDown className={cx("size-3 stroke-3", size === "lg" && "size-3.5 stroke-[2.57px]")} />
+                        <ChevronDown className={cx("size-3 stroke-3", "lg" === size && "size-3.5 stroke-[2.57px]")} />
                     </AriaButton>
                 </div>
             )}
@@ -163,7 +163,7 @@ export const InputNumber = ({
         <AriaNumberField
             {...props}
             className={(state) =>
-                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", typeof className === "function" ? className(state) : className)
+                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", "function" === typeof className ? className(state) : className)
             }
         >
             {({ isInvalid, isRequired }) => (
@@ -187,7 +187,7 @@ export const InputNumber = ({
                     />
 
                     {hint && (
-                        <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                        <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                             {hint}
                         </HintText>
                     )}

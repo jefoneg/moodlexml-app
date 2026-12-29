@@ -126,7 +126,7 @@ export const InputDateBase = ({
             )}
 
             {/* Input field */}
-            <AriaDateInput {...inputProps} className={cx("flex w-full", sizes[size].root, typeof inputProps.className === "string" && inputProps.className)}>
+            <AriaDateInput {...inputProps} className={cx("flex w-full", sizes[size].root, "string" === typeof inputProps.className && inputProps.className)}>
                 {(segment) => (
                     <AriaDateSegment
                         segment={segment}
@@ -135,7 +135,7 @@ export const InputDateBase = ({
                             // The placeholder segment.
                             segment.isPlaceholder && "text-placeholder uppercase",
                             // The separator "/" segment.
-                            segment.type === "literal" && "text-fg-quaternary",
+                            "literal" === segment.type && "text-fg-quaternary",
                         )}
                     />
                 )}
@@ -179,7 +179,7 @@ export const InputDateBase = ({
                         aria-hidden="true"
                         className="pointer-events-none rounded px-1 py-px text-xs font-medium text-quaternary ring-1 ring-secondary select-none ring-inset"
                     >
-                        {typeof shortcut === "string" ? shortcut : "⌘K"}
+                        {"string" === typeof shortcut ? shortcut : "⌘K"}
                     </span>
                 </div>
             )}
@@ -226,7 +226,7 @@ export const InputDate = ({
         <AriaDateField
             {...props}
             className={(state) =>
-                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", typeof className === "function" ? className(state) : className)
+                cx("group flex h-max w-full flex-col items-start justify-start gap-1.5", "function" === typeof className ? className(state) : className)
             }
         >
             {({ isInvalid, state }) => (
@@ -254,7 +254,7 @@ export const InputDate = ({
                     />
 
                     {hint && (
-                        <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+                        <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                             {hint}
                         </HintText>
                     )}

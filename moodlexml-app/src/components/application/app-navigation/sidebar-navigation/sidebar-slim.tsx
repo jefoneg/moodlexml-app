@@ -196,10 +196,10 @@ export const SidebarNavigationSlim = ({ activeUrl, items, footerItems = [], hide
 
                     <div className="mt-auto flex flex-col gap-3 p-4">
                         <div className="flex flex-col">
-                            <NavItemBase current={activeUrl === "/support"} type="link" href="/support" icon={LifeBuoy01}>
+                            <NavItemBase current={"/support" === activeUrl} type="link" href="/support" icon={LifeBuoy01}>
                                 Support
                             </NavItemBase>
-                            <NavItemBase current={activeUrl === "/settings"} type="link" href="/settings" icon={Settings01}>
+                            <NavItemBase current={"/settings" === activeUrl} type="link" href="/settings" icon={Settings01}>
                                 Settings
                             </NavItemBase>
                         </div>

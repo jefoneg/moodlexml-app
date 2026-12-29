@@ -23,7 +23,7 @@ describe('PrismaService', () => {
   });
 
   afterAll(() => {
-    if (originalDatabaseUrl === undefined) {
+    if (undefined === originalDatabaseUrl) {
       delete process.env.DATABASE_URL;
     } else {
       process.env.DATABASE_URL = originalDatabaseUrl;

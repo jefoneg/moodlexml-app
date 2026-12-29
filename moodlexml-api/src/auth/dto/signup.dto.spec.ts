@@ -44,9 +44,9 @@ describe('SignUpDto', () => {
     expect(errors.map(({ property }) => property)).toEqual(
       expect.arrayContaining(['email', 'name', 'password']),
     );
-    expect(errors.find(({ property }) => property === 'name')?.constraints)
+    expect(errors.find(({ property }) => 'name' === property)?.constraints)
       .toHaveProperty('isString');
-    expect(errors.find(({ property }) => property === 'password')?.constraints)
+    expect(errors.find(({ property }) => 'password' === property)?.constraints)
       .toHaveProperty('isString');
   });
 

@@ -28,7 +28,7 @@ export const RadioButtonBase = ({ className, isFocusVisible, isSelected, isDisab
         <div
             className={cx(
                 "flex size-4 shrink-0 cursor-pointer appearance-none items-center justify-center rounded-full bg-primary ring-1 ring-primary ring-inset",
-                size === "md" && "size-5",
+                "md" === size && "size-5",
                 isSelected && "bg-brand-solid ring-brand-solid",
                 isDisabled && "cursor-not-allowed opacity-50",
                 isDisabled && !isSelected && "bg-tertiary",
@@ -36,7 +36,7 @@ export const RadioButtonBase = ({ className, isFocusVisible, isSelected, isDisab
                 className,
             )}
         >
-            <div className={cx("size-1.5 rounded-full bg-fg-white opacity-0 transition-inherit-all", size === "md" && "size-2", isSelected && "opacity-100")} />
+            <div className={cx("size-1.5 rounded-full bg-fg-white opacity-0 transition-inherit-all", "md" === size && "size-2", isSelected && "opacity-100")} />
         </div>
     );
 };
@@ -77,7 +77,7 @@ export const RadioButton = ({ label, hint, className, size = "sm", ...ariaRadioP
                     "relative flex items-start",
                     state.isDisabled && "cursor-not-allowed",
                     sizes[size].root,
-                    typeof className === "function" ? className(state) : className,
+                    "function" === typeof className ? className(state) : className,
                 )
             }
         >

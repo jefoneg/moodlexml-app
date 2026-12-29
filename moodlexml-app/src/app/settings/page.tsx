@@ -7,7 +7,7 @@ import { MoodleXmlLogo } from "@/components/foundations/logo/moodlexml-logo";
 
 export default function SettingsPage() {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDarkMode = resolvedTheme === "dark";
+  const isDarkMode = "dark" === resolvedTheme;
 
   return (
     <main className="min-h-dvh bg-primary text-primary">

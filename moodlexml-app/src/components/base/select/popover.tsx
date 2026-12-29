@@ -25,11 +25,11 @@ export const Popover = (props: PopoverProps) => {
                     state.isExiting &&
                         "duration-100 ease-in animate-out fade-out placement-right:slide-out-to-left-0.5 placement-top:slide-out-to-bottom-0.5 placement-bottom:slide-out-to-top-0.5",
 
-                    props.size === "sm" && "max-h-56!",
-                    props.size === "md" && "max-h-64!",
-                    props.size === "lg" && "max-h-80!",
+                    "sm" === props.size && "max-h-56!",
+                    "md" === props.size && "max-h-64!",
+                    "lg" === props.size && "max-h-80!",
 
-                    typeof props.className === "function" ? props.className(state) : props.className,
+                    "function" === typeof props.className ? props.className(state) : props.className,
                 )
             }
         />

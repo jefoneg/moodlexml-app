@@ -18,7 +18,7 @@ export class SessionStorageService {
    */
   public static getItem<T>(key: string): T | undefined {
     const value = sessionStorage.getItem(key);
-    if (value === null) return undefined;
+    if (null === value) return undefined;
 
     try {
       return JSON.parse(value) as T;

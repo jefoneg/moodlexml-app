@@ -30,7 +30,7 @@ export const PaginationDot = ({ framed, className, size = "md", isBrand, ...prop
             <Pagination.Context>
                 {({ pages }) =>
                     pages.map((page, index) =>
-                        page.type === "page" ? (
+                        "page" === page.type ? (
                             <Pagination.Item
                                 {...page}
                                 asChild

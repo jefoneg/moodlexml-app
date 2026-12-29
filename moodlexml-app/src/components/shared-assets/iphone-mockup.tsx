@@ -33,7 +33,7 @@ export const IPhoneMockup = ({ image, imageDark, theme, className, ...svgProps }
             fill="none"
             preserveAspectRatio="xMidYMin slice"
             {...svgProps}
-            className={cx("h-auto", theme === undefined ? "text-black dark:text-white" : theme === "light" ? "text-black" : "text-white", className)}
+            className={cx("h-auto", undefined === theme ? "text-black dark:text-white" : "light" === theme ? "text-black" : "text-white", className)}
         >
             <defs>
                 <pattern id={`screen-${id}`} patternContentUnits="objectBoundingBox" width="1" height="1">
@@ -56,7 +56,7 @@ export const IPhoneMockup = ({ image, imageDark, theme, className, ...svgProps }
                     width="281.69"
                     height="609.953"
                     transform="translate(15.7744 14.2725)"
-                    className={cx(theme === undefined ? "fill-white dark:fill-black" : theme === "light" ? "fill-white" : "fill-black")}
+                    className={cx(undefined === theme ? "fill-white dark:fill-black" : "light" === theme ? "fill-white" : "fill-black")}
                 />
                 {/* The screen */}
                 <rect width="281.69" height="609.953" transform="translate(15.7744 38.3096)" fill={`url(#screen-${id})`} />

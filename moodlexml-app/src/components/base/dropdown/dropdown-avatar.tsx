@@ -23,7 +23,7 @@ export const DropdownAvatar = ({ user }: DropdownAvatarProps) => {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const isDarkMode = resolvedTheme === "dark";
+  const isDarkMode = "dark" === resolvedTheme;
   const selectedTheme: Selection = new Set(isDarkMode ? ["theme"] : []);
   const initials = user.name.split(/\s+/).map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
 
@@ -54,9 +54,9 @@ export const DropdownAvatar = ({ user }: DropdownAvatarProps) => {
           <AvatarLabelGroup size="md" src={user.image ?? undefined} title={user.name} subtitle={user.email} />
         </div>
         <Dropdown.Menu onAction={(key) => {
-          if (key === "profile") router.push("/profile");
-          if (key === "settings") router.push("/settings");
-          if (key === "theme") setTheme(isDarkMode ? "light" : "dark");
+          if ("profile" === key) router.push("/profile");
+          if ("settings" === key) router.push("/settings");
+          if ("theme" === key) setTheme(isDarkMode ? "light" : "dark");
         }}>
           <Dropdown.Item id="profile" icon={User01}>View profile</Dropdown.Item>
           <Dropdown.Item id="settings" icon={Settings01}>Settings</Dropdown.Item>

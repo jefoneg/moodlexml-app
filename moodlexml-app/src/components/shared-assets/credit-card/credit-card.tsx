@@ -184,7 +184,7 @@ export const CreditCard = ({
                     <div className="pointer-events-none absolute inset-y-0 right-22 left-0 z-0 bg-neutral-800"></div>
                 )}
                 {/* Gradient diffusor */}
-                {type === "transparent-gradient" && (
+                {"transparent-gradient" === type && (
                     <div className="absolute -top-4 -left-4 grid grid-cols-2 blur-3xl">
                         <div className="size-20 rounded-tl-full bg-pink-500 opacity-30 mix-blend-normal" />
                         <div className="size-20 rounded-tr-full bg-orange-500 opacity-50 mix-blend-normal" />

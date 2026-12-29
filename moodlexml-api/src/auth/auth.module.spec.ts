@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { BetterAuthFactory } from './better-auth.factory';
+import { AuthEmailModule, AuthEmailService } from './auth-email.module';
 
 jest.mock('@thallesp/nestjs-better-auth', () => ({
   AuthModule: {
@@ -35,6 +36,7 @@ const forRootAsyncOptions = (BetterAuthModule.forRootAsync as jest.Mock).mock
 
 describe('AuthModule', () => {
   const prisma = {} as PrismaService;
+  const email = { send: jest.fn().mockResolvedValue(undefined) };
   const originalEnv = process.env;
 
   beforeEach(() => {
@@ -53,7 +55,7 @@ describe('AuthModule', () => {
   });
 
   const buildConfig = () => {
-    forRootAsyncOptions.useFactory(prisma);
+    forRootAsyncOptions.useFactory(prisma, email);
     return (betterAuth as jest.Mock).mock.calls[0][0];
   };
 
@@ -78,8 +80,14 @@ describe('AuthModule', () => {
   });
 
   it('configures forRootAsync with PrismaModule and PrismaService', () => {
-    expect(forRootAsyncOptions.imports).toEqual([PrismaModule]);
-    expect(forRootAsyncOptions.inject).toEqual([PrismaService]);
+    expect(forRootAsyncOptions.imports).toEqual([
+      PrismaModule,
+      AuthEmailModule,
+    ]);
+    expect(forRootAsyncOptions.inject).toEqual([
+      PrismaService,
+      AuthEmailService,
+    ]);
   });
 
   describe('better-auth config', () => {
@@ -99,7 +107,7 @@ describe('AuthModule', () => {
     });
 
     it('returns the betterAuth instance under `auth`', () => {
-      const result = forRootAsyncOptions.useFactory(prisma);
+      const result = forRootAsyncOptions.useFactory(prisma, email);
       expect(result.auth).toEqual({ __config: expect.any(Object) });
     });
 
@@ -125,7 +133,7 @@ describe('AuthModule', () => {
       });
     });
 
-    it('sends verification on sign up and logs the link only outside production', async () => {
+    it('delivers verification on sign up through the email service', async () => {
       const config = buildConfig();
       const logSpy = jest.spyOn(console, 'info').mockImplementation();
 
@@ -136,9 +144,12 @@ describe('AuthModule', () => {
         url: 'http://verify/me',
       });
 
-      expect(logSpy).toHaveBeenCalledWith(
-        'Email verification requested for a@gmail.com: http://verify/me',
+      expect(email.send).toHaveBeenCalledWith(
+        'a@gmail.com',
+        'http://verify/me',
+        'verification',
       );
+      expect(logSpy).not.toHaveBeenCalled();
       logSpy.mockRestore();
     });
 
@@ -159,6 +170,20 @@ describe('AuthModule', () => {
         logSpy.mockRestore();
         process.env.NODE_ENV = previousNodeEnv;
       }
+    });
+
+    it('delivers password resets through the email service without requiring verification for existing accounts', async () => {
+      const config = buildConfig();
+      await config.emailAndPassword.sendResetPassword({
+        user: { email: 'a@gmail.com' },
+        url: 'https://example.com/reset',
+      });
+      expect(email.send).toHaveBeenCalledWith(
+        'a@gmail.com',
+        'https://example.com/reset',
+        'reset',
+      );
+      expect(config.emailAndPassword.requireEmailVerification).not.toBe(true);
     });
   });
 

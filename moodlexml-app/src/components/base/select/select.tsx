@@ -66,7 +66,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, size, placeholder, icon, r
                     return (
                         <>
                             {selectedItem?.avatarUrl ? (
-                                <Avatar size="xs" src={selectedItem.avatarUrl} alt={selectedItem.label} className={cx(size === "sm" && "size-5")} />
+                                <Avatar size="xs" src={selectedItem.avatarUrl} alt={selectedItem.label} className={cx("sm" === size && "size-5")} />
                             ) : isReactComponent(Icon) ? (
                                 <Icon data-icon aria-hidden="true" />
                             ) : isValidElement(Icon) ? (
@@ -84,7 +84,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, size, placeholder, icon, r
 
                             <ChevronDown
                                 aria-hidden="true"
-                                className={cx("ml-auto shrink-0 text-fg-quaternary", size === "lg" ? "size-5" : "size-4 stroke-[2.25px]")}
+                                className={cx("ml-auto shrink-0 text-fg-quaternary", "lg" === size ? "size-5" : "size-4 stroke-[2.25px]")}
                             />
                         </>
                     );
@@ -109,7 +109,7 @@ const Select = ({
 }: SelectProps) => {
     return (
         <SelectContext.Provider value={{ size }}>
-            <AriaSelect {...rest} className={(state) => cx("flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}>
+            <AriaSelect {...rest} className={(state) => cx("flex flex-col gap-1.5", "function" === typeof className ? className(state) : className)}>
                 {(state) => (
                     <>
                         {label && (
@@ -127,7 +127,7 @@ const Select = ({
                         </Popover>
 
                         {hint && (
-                            <HintText isInvalid={state.isInvalid} className={cx(size === "sm" && "text-xs")}>
+                            <HintText isInvalid={state.isInvalid} className={cx("sm" === size && "text-xs")}>
                                 {hint}
                             </HintText>
                         )}

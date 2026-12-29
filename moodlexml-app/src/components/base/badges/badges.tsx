@@ -369,7 +369,7 @@ export const BadgeWithButton = <T extends BadgeTypes>(props: BadgeWithButtonProp
                 className={cx(
                     "flex cursor-pointer items-center justify-center p-0.5 outline-focus-ring transition duration-100 ease-linear focus-visible:outline-2",
                     colors.styles[color].addonButton,
-                    type === "pill-color" ? "rounded-full" : "rounded-[3px]",
+                    "pill-color" === type ? "rounded-full" : "rounded-[3px]",
                 )}
             >
                 <Icon className="size-3 stroke-[3px] transition-inherit-all" />

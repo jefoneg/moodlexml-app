@@ -88,14 +88,14 @@ export const SocialButton: {
         dribble: "dribble",
     } as const;
 
-    const colorStyles = theme === "brand" ? styles.colors[socialToColor[social]] : styles.colors.gray;
+    const colorStyles = "brand" === theme ? styles.colors[socialToColor[social]] : styles.colors.gray;
 
     const logos = {
         google: GoogleLogo,
         facebook: FacebookLogo,
         apple: AppleLogo,
         twitter: TwitterLogo,
-        figma: theme === "gray" ? FigmaLogoOutlined : FigmaLogo,
+        figma: "gray" === theme ? FigmaLogoOutlined : FigmaLogo,
         dribble: DribbleLogo,
     };
 
@@ -107,17 +107,17 @@ export const SocialButton: {
                 className={cx(
                     styles.common.icon,
                     styles.sizes[size].icon,
-                    theme === "gray"
+                    "gray" === theme
                         ? colorStyles.icon
-                        : theme === "brand" && (social === "facebook" || social === "apple" || social === "twitter")
+                        : "brand" === theme && ("facebook" === social || "apple" === social || "twitter" === social)
                           ? "text-white"
-                          : theme === "color" && (social === "apple" || social === "twitter")
+                          : "color" === theme && ("apple" === social || "twitter" === social)
                             ? "text-alpha-black"
                             : "",
                 )}
                 colorful={
-                    (theme === "brand" && (social === "google" || social === "figma")) ||
-                    (theme === "color" && (social === "google" || social === "facebook" || social === "figma" || social === "dribble")) ||
+                    ("brand" === theme && ("google" === social || "figma" === social)) ||
+                    ("color" === theme && ("google" === social || "facebook" === social || "figma" === social || "dribble" === social)) ||
                     undefined
                 }
             />

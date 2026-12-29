@@ -22,7 +22,7 @@ export const HintText = ({ isInvalid, className, size = "md", ...props }: HintTe
                 "text-sm text-tertiary",
 
                 // Size
-                size === "sm" && "text-xs",
+                "sm" === size && "text-xs",
                 "in-data-[input-size=sm]:text-xs",
 
                 // Invalid state

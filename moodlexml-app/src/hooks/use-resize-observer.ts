@@ -3,10 +3,10 @@ import type { RefObject } from "react";
 
 /**
  * Checks if the ResizeObserver API is supported.
- * @returns True if the ResizeObserver API is supported, false otherwise.
+ * @returns {boolean} True if the ResizeObserver API is supported, false otherwise.
  */
 function hasResizeObserver() {
-    return typeof window.ResizeObserver !== "undefined";
+    return "undefined" !== typeof window.ResizeObserver;
 }
 
 /**
@@ -29,7 +29,8 @@ type useResizeObserverOptionsType<T> = {
 
 /**
  * A hook that observes the size of an element and calls a callback function when the size changes.
- * @param options - The options for the hook.
+ * @param {useResizeObserverOptionsType<T>} options The options for the hook.
+ * @returns {void} Observes the element and invokes its callback when its size changes.
  */
 export function useResizeObserver<T extends Element>(options: useResizeObserverOptionsType<T>) {
     const { ref, box, onResize } = options;

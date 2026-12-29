@@ -44,7 +44,7 @@ const RangeCalendarTitle = ({ part }: { part: "start" | "end" }) => {
         timeZone: context.timeZone,
     });
 
-    return part === "start"
+    return "start" === part
         ? formatter.format(context.visibleRange.start.toDate(context.timeZone))
         : formatter.format(context.visibleRange.end.toDate(context.timeZone));
 };
@@ -56,7 +56,7 @@ interface RangePresetButtonProps extends HTMLAttributes<HTMLButtonElement> {
 export const RangePresetButton = ({ value, className, children, ...props }: RangePresetButtonProps) => {
     const context = useSlottedContext(RangeCalendarContext);
 
-    const isSelected = context?.value?.start?.compare(value.start) === 0 && context?.value?.end?.compare(value.end) === 0;
+    const isSelected = 0 === context?.value?.start?.compare(value.start) && 0 === context?.value?.end?.compare(value.end);
 
     return (
         <button
@@ -118,7 +118,7 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
         <ContextWrapper>
             <AriaRangeCalendar
                 {...props}
-                className={(state) => cx("flex", typeof props.className === "function" ? props.className(state) : props.className)}
+                className={(state) => cx("flex", "function" === typeof props.className ? props.className(state) : props.className)}
                 visibleDuration={{
                     months: visibleDurationMonths,
                 }}
@@ -131,7 +131,7 @@ export const RangeCalendar = ({ presets, visibleDuration, showOutOfRangeDates = 
                             <RangeCalendarTitle part="start" />
                         </h2>
 
-                        {visibleDurationMonths === 1 && <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />}
+                        {1 === visibleDurationMonths && <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />}
                     </header>
 
                     {!isDesktop && (

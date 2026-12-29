@@ -17,6 +17,20 @@ model User {
 
   sessions Session[]
   accounts Account[]
+  generationUsage GenerationUsage[]
+}
+
+model GenerationUsage {
+  id          String   @id @default(cuid())
+  userId      String
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+  outcome     String
+  errorCode   String?
+  model       String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model Session {

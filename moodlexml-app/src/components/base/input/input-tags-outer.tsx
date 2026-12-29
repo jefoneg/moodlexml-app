@@ -81,7 +81,7 @@ export const InputTagsOuter = ({
     className,
     hideRequiredIndicator,
 }: InputTagsOuterProps) => {
-    const isControlled = value !== undefined;
+    const isControlled = undefined !== value;
     const idCounter = useRef(0);
     const nextId = () => `tag-${idCounter.current++}`;
 
@@ -166,7 +166,7 @@ export const InputTagsOuter = ({
     );
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") {
+        if ("Enter" === event.key) {
             event.preventDefault();
             if (addTag(inputValue)) {
                 setInputValue("");
@@ -175,7 +175,7 @@ export const InputTagsOuter = ({
     };
 
     return (
-        <div className={cx("flex flex-col", size === "sm" ? "gap-1.5" : "gap-2", className)}>
+        <div className={cx("flex flex-col", "sm" === size ? "gap-1.5" : "gap-2", className)}>
             <div className="flex flex-col gap-1.5">
                 {label && <Label isRequired={hideRequiredIndicator ? false : isRequired}>{label}</Label>}
 
@@ -192,7 +192,7 @@ export const InputTagsOuter = ({
             </div>
 
             {entries.length > 0 && (
-                <TagGroup label={label || "Tags"} size={size === "lg" ? "md" : size} onRemove={handleRemove}>
+                <TagGroup label={label || "Tags"} size={"lg" === size ? "md" : size} onRemove={handleRemove}>
                     <TagList className="flex flex-wrap gap-1.5 focus:outline-hidden" items={entries}>
                         {(item) => (
                             <Tag id={item.id} isDisabled={isDisabled}>
@@ -203,8 +203,8 @@ export const InputTagsOuter = ({
                 </TagGroup>
             )}
 
-            {hint && tags.length === 0 && (
-                <HintText isInvalid={isInvalid} className={cx(size === "sm" && "text-xs")}>
+            {hint && 0 === tags.length && (
+                <HintText isInvalid={isInvalid} className={cx("sm" === size && "text-xs")}>
                     {hint}
                 </HintText>
             )}

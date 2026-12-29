@@ -13,8 +13,30 @@ Reviewed on 2026-12-08. This was a source-level review of frontend API calls, br
 
 ## Remaining work before production
 
-- Add API rate limiting and per-account usage quotas for Gemini generation. Authentication reduces public abuse but does not control provider cost from authenticated accounts.
-- Configure an email provider for password reset and verification. The current callback logs links only outside production and does not deliver email. Email verification is not required for email/password sign-in.
+- Generation now has PostgreSQL-backed per-user UTC daily quotas and rolling rate limits, including atomic admission across instances. Validate the new migration and run the real database concurrency suite before the pilot. Input/auth/limit rejections do not count; every admitted attempt, including failures and abandoned reservations, does. Ingress and account-creation abuse protections remain deployment work.
+- SMTP delivery for password reset and verification is configurable through the first-party Nest mail transport. Production refuses startup without SMTP_HOST and MAIL_FROM. Development without SMTP delivers nothing and logs no links/tokens. Configure and verify real delivery; email verification remains optional for existing email/password accounts.
 - Deploy frontend and API over HTTPS, set production origins and secrets, and verify cookie settings against the deployed domains.
 - Review generated question content and Moodle XML before importing. Inputs are sent to Google's Gemini API for processing.
 - Run a dependency vulnerability scan and a penetration test before handling production data.
+
+## Pilot workflow update (2026-12-30)
+
+Gemini returns structured questions, validated against a shared contract. The
+frontend reviews/edits that data; the backend validates current edits and builds
+escaped plain-text Moodle XML. Unsupported types and invalid grading are
+rejected. The v1 response is retained as a compatibility adapter; new clients
+use v2 generation and export. Export does not contact Gemini or persist content.
+Model-reported answer suggestions are labelled conservatively; no claim of
+instructor-supplied provenance is made. Structural validation does not establish
+educational correctness or completeness.
+
+Usage records contain only user ID, timestamps, configured model, outcome and a
+fixed error code. Assessment content and raw provider errors are not logged.
+Set an operator retention policy and redact request bodies and secret URLs in
+proxies/APM. See [PILOT.md](PILOT.md) and the [API README](moodlexml-api/README.md).
+
+The runtime dependency audit performed during this task reports five findings:
+one critical cross-spawn finding and four high Prisma-related dependency
+findings. These require a separately tested dependency update; broad automatic
+upgrades were not applied. This is not an assertion that any deployment is
+exploitable, nor a completed dependency security audit.
